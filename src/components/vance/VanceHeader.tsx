@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   MapPin,
   ChevronRight,
@@ -98,14 +99,21 @@ export const VanceHeader: React.FC<VanceHeaderProps> = ({
         </button>
 
         {/* Center: Rotating Announcement Ticker */}
-        <div className="flex-1 flex items-center justify-center gap-2 min-w-0 px-2">
-          <button
-            type="button"
-            onClick={() => onNavigateCollection(TICKER_ITEMS[tickerIdx].category)}
-            className="truncate hover:underline cursor-pointer"
-          >
-            {isAr ? TICKER_ITEMS[tickerIdx].textAr : TICKER_ITEMS[tickerIdx].textEn}
-          </button>
+        <div className="flex-1 flex items-center justify-center gap-2 min-w-0 px-2 overflow-hidden">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.button
+              key={tickerIdx}
+              type="button"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              onClick={() => onNavigateCollection(TICKER_ITEMS[tickerIdx].category)}
+              className="truncate hover:underline cursor-pointer"
+            >
+              {isAr ? TICKER_ITEMS[tickerIdx].textAr : TICKER_ITEMS[tickerIdx].textEn}
+            </motion.button>
+          </AnimatePresence>
           <button
             type="button"
             aria-label="Next announcement"

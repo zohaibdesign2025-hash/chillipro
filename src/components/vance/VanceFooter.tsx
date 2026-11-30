@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { ChevronRight, Plus, Minus } from 'lucide-react';
 import { CollectionCategory } from '../../data/catalog';
 import { DrChilliMonogram } from './DrChilliLogo';
@@ -63,6 +63,7 @@ export const VanceFooter: React.FC<VanceFooterProps> = ({
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
   const [openAccordion, setOpenAccordion] = useState<string | null>('SHOP');
+  const igGradId = useId();
   const isAr = lang === 'ar';
 
   const handleSubscribe = (e: React.FormEvent) => {
@@ -122,45 +123,92 @@ export const VanceFooter: React.FC<VanceFooterProps> = ({
                 : '*By proceeding, you agree to the Dr. Chilli Terms & Conditions, have read our Privacy Policy, and consent to receiving brand updates.'}
             </p>
 
-            {/* Minimal Social Icon Row */}
-            <div className="pt-2 flex items-center gap-5 text-[#111111]">
+            {/* Full-Color Brand Social Logos & Links */}
+            <div className="pt-2 flex flex-wrap items-center gap-4 text-[#111111]">
+              {/* Instagram */}
               <a
-                href="#instagram"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onSelectCategory('All');
-                }}
-                aria-label="Instagram @dr.chilli.bh"
-                className="hover:opacity-65 inline-flex items-center gap-1.5 text-[11px] font-medium"
+                href="https://www.instagram.com/dr.chilli.bh/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Dr. Chilli on Instagram"
+                className="inline-flex items-center gap-2 text-[12px] font-medium hover:text-[#DD2A7B] hover:-translate-y-0.5 transition-all"
               >
-                <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-[1.6]">
-                  <rect x="3" y="3" width="18" height="18" rx="5" />
-                  <circle cx="12" cy="12" r="4" />
-                  <circle cx="17.5" cy="6.5" r="1" className="fill-current stroke-none" />
+                <svg viewBox="0 0 24 24" className="w-6 h-6 shrink-0" aria-hidden="true">
+                  <defs>
+                    <linearGradient id={igGradId} x1="0%" y1="100%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#F58529" />
+                      <stop offset="45%" stopColor="#DD2A7B" />
+                      <stop offset="78%" stopColor="#8134AF" />
+                      <stop offset="100%" stopColor="#515BD4" />
+                    </linearGradient>
+                  </defs>
+                  <rect x="1.5" y="1.5" width="21" height="21" rx="6" fill={`url(#${igGradId})`} />
+                  <rect
+                    x="5.5"
+                    y="5.5"
+                    width="13"
+                    height="13"
+                    rx="4"
+                    fill="none"
+                    stroke="#FFFFFF"
+                    strokeWidth="1.7"
+                  />
+                  <circle cx="12" cy="12" r="3.1" fill="none" stroke="#FFFFFF" strokeWidth="1.7" />
+                  <circle cx="16.2" cy="7.8" r="1" fill="#FFFFFF" />
                 </svg>
                 <span>@dr.chilli.bh</span>
               </a>
+
+              {/* TikTok */}
               <a
-                href="#tiktok"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onSelectCategory('All');
-                }}
-                aria-label="TikTok"
-                className="text-[13px] font-bold hover:opacity-65"
+                href="https://www.tiktok.com/@dr.chilli.bh"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Dr. Chilli on TikTok"
+                className="inline-flex items-center gap-2 text-[12px] font-medium hover:text-[#111111] hover:-translate-y-0.5 transition-all"
               >
-                ♪
+                <svg viewBox="0 0 24 24" className="w-6 h-6 shrink-0" aria-hidden="true">
+                  <rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="#111111" />
+                  {/* Cyan Offset Note */}
+                  <path
+                    d="M14.2 5.4v8.2a3.3 3.3 0 1 1-2.5-3.2v1.9a1.5 1.5 0 1 0 1.1 1.4V5.4h1.4c.3 1.4 1.4 2.5 2.8 2.8v1.6a4.5 4.5 0 0 1-2.8-1.1z"
+                    fill="#25F4EE"
+                    transform="translate(-0.6 -0.5)"
+                  />
+                  {/* Magenta/Red Offset Note */}
+                  <path
+                    d="M14.2 5.4v8.2a3.3 3.3 0 1 1-2.5-3.2v1.9a1.5 1.5 0 1 0 1.1 1.4V5.4h1.4c.3 1.4 1.4 2.5 2.8 2.8v1.6a4.5 4.5 0 0 1-2.8-1.1z"
+                    fill="#FE2C55"
+                    transform="translate(0.6 0.5)"
+                  />
+                  {/* Crisp White Center Note */}
+                  <path
+                    d="M14.2 5.4v8.2a3.3 3.3 0 1 1-2.5-3.2v1.9a1.5 1.5 0 1 0 1.1 1.4V5.4h1.4c.3 1.4 1.4 2.5 2.8 2.8v1.6a4.5 4.5 0 0 1-2.8-1.1z"
+                    fill="#FFFFFF"
+                  />
+                </svg>
+                <span>TikTok</span>
               </a>
+
+              {/* WhatsApp */}
               <a
-                href="#whatsapp"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onOpenModal('trade');
-                }}
-                aria-label="WhatsApp"
-                className="text-[11px] font-semibold hover:opacity-65"
+                href="https://wa.me/97337727227"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Chat with Dr. Chilli on WhatsApp"
+                className="inline-flex items-center gap-2 text-[12px] font-medium hover:text-[#128C7E] hover:-translate-y-0.5 transition-all"
               >
-                WA
+                <svg viewBox="0 0 24 24" className="w-6 h-6 shrink-0" aria-hidden="true">
+                  <path
+                    d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.38 5.07L2.1 21.8l4.86-1.25A9.93 9.93 0 0 0 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2z"
+                    fill="#25D366"
+                  />
+                  <path
+                    d="M16.95 14.55c-.26-.13-1.56-.77-1.8-.86-.24-.09-.42-.13-.59.13-.17.26-.68.86-.83 1.03-.15.17-.31.2-.57.07-.26-.13-1.11-.41-2.11-1.31-.78-.7-1.31-1.56-1.46-1.82-.15-.26-.02-.4.11-.53.12-.12.26-.31.4-.46.13-.15.17-.26.26-.44.09-.17.04-.33-.02-.46-.07-.13-.59-1.43-.81-1.95-.21-.51-.43-.44-.59-.45h-.51c-.17 0-.46.07-.7.33-.24.26-.92.9-.92 2.19s.94 2.54 1.08 2.71c.13.17 1.86 2.84 4.5 3.98.63.27 1.12.43 1.5.56.63.2 1.2.17 1.66.1.51-.08 1.56-.64 1.78-1.25.22-.61.22-1.14.15-1.25-.06-.11-.24-.17-.5-.3z"
+                    fill="#FFFFFF"
+                  />
+                </svg>
+                <span>WhatsApp</span>
               </a>
             </div>
 

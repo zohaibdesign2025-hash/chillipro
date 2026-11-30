@@ -388,8 +388,16 @@ export function App() {
         <VanceMegaMenuDrawer
           open={vanceMenuOpen}
           lang={vanceLang}
+          products={VANCE_PRODUCTS}
+          currency={currency}
           onClose={() => setVanceMenuOpen(false)}
           onNavigateCollection={navigateToCollection}
+          onSelectProduct={(p) =>
+            navigateToProduct(
+              p,
+              VANCE_PRODUCT_META[p.id]?.intensity || 'Hot'
+            )
+          }
           onOpenAppointment={() => setActiveInfoModal('trade')}
         />
 

@@ -435,7 +435,13 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
 
       {/* 3. Featured Products Grid Right After About & Banner */}
       <section className="bg-[#FFFFFF] pt-6 sm:pt-7 pb-3 border-b border-[#EFEFEF]">
-        <div className="px-4 md:px-7 flex items-end justify-between gap-4 mb-4 sm:mb-5">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.5, ease: HERO_EASE }}
+          className="px-4 md:px-7 flex items-end justify-between gap-4 mb-4 sm:mb-5"
+        >
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#D7191F]">
               {isAr ? 'مختارات د. تشيلي' : 'DR. CHILLI PICKS'}
@@ -451,21 +457,28 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
           >
             {isAr ? 'عرض الكل' : 'VIEW ALL'}
           </button>
-        </div>
+        </motion.div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-1 bg-white px-1.5 sm:px-0.5">
-          {featuredProducts.map((item) => (
-            <VanceProductCard
+          {featuredProducts.map((item, idx) => (
+            <motion.div
               key={item.id}
-              product={item}
-              currency={currency}
-              lang={lang}
-              isSaved={savedIds.includes(item.id)}
-              onToggleSave={onToggleSave}
-              onSelectProduct={onSelectProduct}
-              onAddToCart={onAddToCart}
-              onExpressCheckout={onExpressCheckout}
-            />
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.48, delay: idx * 0.07, ease: HERO_EASE }}
+            >
+              <VanceProductCard
+                product={item}
+                currency={currency}
+                lang={lang}
+                isSaved={savedIds.includes(item.id)}
+                onToggleSave={onToggleSave}
+                onSelectProduct={onSelectProduct}
+                onAddToCart={onAddToCart}
+                onExpressCheckout={onExpressCheckout}
+              />
+            </motion.div>
           ))}
         </div>
       </section>

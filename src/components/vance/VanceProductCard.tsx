@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { Heart, ShoppingBag, Plus, Check } from 'lucide-react';
 import { Product, CurrencyConfig, formatPrice } from '../../data/catalog';
 import { VANCE_PRODUCT_META, getVanceProductImageProps } from '../../data/vanceCatalog';
@@ -72,7 +73,11 @@ export const VanceProductCard: React.FC<VanceProductCardProps> = ({
       : 'bg-[#D7191F] text-white';
 
   return (
-    <article className="relative bg-[#FFFFFF] flex flex-col justify-between group overflow-hidden border border-[#EFEFEF] hover:border-[#D4D4D4] transition-colors">
+    <motion.article
+      whileHover={{ y: -4 }}
+      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      className="relative bg-[#FFFFFF] flex flex-col justify-between group overflow-hidden border border-[#EFEFEF] hover:border-[#D4D4D4] hover:shadow-[0_12px_28px_rgba(20,16,16,0.08)] transition-all duration-300"
+    >
       {/* Product Image Container */}
       <div className="relative w-full aspect-[3/4] bg-[#FFFFFF] overflow-hidden">
         {/* Top-Left Ribbon / Tag & Top-Right Wishlist Heart */}
@@ -144,14 +149,16 @@ export const VanceProductCard: React.FC<VanceProductCardProps> = ({
           </div>
 
           {/* Modern Shopping Bag Icon Button */}
-          <button
+          <motion.button
             type="button"
+            whileHover={{ scale: 1.09 }}
+            whileTap={{ scale: 0.9 }}
             onClick={handleQuickAdd}
             aria-label={`Add ${product.name} to bag`}
             title={isAr ? 'أضف إلى الحقيبة' : 'Add to Bag'}
-            className={`pointer-events-auto relative w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center shadow-[0_6px_18px_rgba(0,0,0,0.2)] transition-all duration-200 cursor-pointer shrink-0 ${
+            className={`pointer-events-auto relative w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center shadow-[0_6px_18px_rgba(0,0,0,0.2)] transition-colors duration-200 cursor-pointer shrink-0 ${
               justAdded
-                ? 'bg-[#141010] text-white scale-105'
+                ? 'bg-[#141010] text-white'
                 : 'bg-white/95 backdrop-blur-sm text-[#141010] border border-black/10 hover:bg-[#D7191F] hover:text-white hover:border-[#D7191F] md:group-hover:bg-[#D7191F] md:group-hover:text-white md:group-hover:border-[#D7191F]'
             }`}
           >
@@ -165,7 +172,7 @@ export const VanceProductCard: React.FC<VanceProductCardProps> = ({
                 </span>
               </>
             )}
-          </button>
+          </motion.button>
         </div>
       </div>
 
@@ -197,6 +204,6 @@ export const VanceProductCard: React.FC<VanceProductCardProps> = ({
           </span>
         </span>
       </button>
-    </article>
+    </motion.article>
   );
 };
