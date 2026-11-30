@@ -1,0 +1,16 @@
+{
+  "type": "header",
+  "name": "Header",
+  "sections": {
+    "header": {
+      "type": "header",
+      "settings": {
+        "announcement_text": "Delivery within 2-3 weeks of ordering",
+        "show_announcement": true
+      }
+    }
+  },
+  "order": [
+    "header"
+  ]
+}

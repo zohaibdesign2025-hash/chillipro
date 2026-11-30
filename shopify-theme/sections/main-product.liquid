@@ -1,0 +1,390 @@
+{% assign current_variant = product.selected_or_first_available_variant %}
+
+<section id="kora-pdp-{{ section.id }}" style="padding-top:86px;background:var(--color-canvas, #FBF7EF);">
+  <!-- Top 3-Image Gallery Strip -->
+  <div class="kora-mobile-scroller" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:4px;background:var(--color-sand);">
+    {% for media in product.images limit: 3 %}
+      <div style="position:relative;aspect-ratio:4/3.6;background:var(--color-sand);overflow:hidden;">
+        {% if forloop.first and product.tags contains 'New' %}
+          <span style="position:absolute;top:14px;left:16px;z-index:2;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#FBF7EF;background:rgba(0,0,0,0.45);padding:3px 8px;">NEW</span>
+        {% endif %}
+        <img
+          src="{{ media | image_url: width: 1200 }}"
+          alt="{{ media.alt | default: product.title | escape }}"
+          style="width:100%;height:100%;object-fit:cover;display:block;"
+        >
+      </div>
+    {% else %}
+      <div style="aspect-ratio:4/3.6;background:var(--color-sand);">{{ 'product-1' | placeholder_svg_tag }}</div>
+      <div style="aspect-ratio:4/3.6;background:var(--color-sand);">{{ 'product-2' | placeholder_svg_tag }}</div>
+      <div style="aspect-ratio:4/3.6;background:var(--color-sand);">{{ 'product-3' | placeholder_svg_tag }}</div>
+    {% endfor %}
+  </div>
+
+  <!-- Sticky Sub-Header Bar -->
+  <div style="position:sticky;top:56px;z-index:25;background:rgba(251,247,239,0.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--color-border);">
+    <div class="kora-container" style="height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px;">
+      <div style="display:flex;align-items:center;gap:16px;font-size:13px;">
+        <span style="font-weight:500;">{{ product.title }}</span>
+        <span style="color:var(--color-muted);" data-pdp-variant-label>{{ current_variant.title }}</span>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:20px;">
+        <span class="tabular-nums" style="font-size:13px;" data-pdp-price>{{ current_variant.price | money_without_trailing_zeros }}</span>
+        <button
+          type="button"
+          class="kora-pill-dark"
+          style="padding:9px 22px;"
+          data-pdp-add-btn
+          {% unless current_variant.available %}disabled{% endunless %}
+        >
+          {% if current_variant.available %}ADD TO CART{% else %}SOLD OUT{% endif %}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main 3-Column Configurator -->
+  <div class="kora-container" style="padding-top:48px;padding-bottom:84px;display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:40px;align-items:start;">
+    <!-- Left Column: Title, Variant Selector & Add to Cart -->
+    <div>
+      <p style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-muted);margin:0 0 10px;">
+        {{ product.type | default: 'OUTDOOR FURNITURE' }}
+      </p>
+      <h1 style="font-size:clamp(30px, 3vw, 40px);line-height:1.1;font-weight:400;margin:0 0 12px;">
+        {{ product.title }}
+      </h1>
+      <p class="tabular-nums" style="font-size:18px;color:var(--color-ink);margin:0 0 28px;" data-pdp-price-main>
+        {{ current_variant.price | money_without_trailing_zeros }}
+      </p>
+
+      {% unless product.has_only_default_variant %}
+        <div style="display:flex;flex-direction:column;gap:22px;margin-bottom:28px;">
+          {% for option in product.options_with_values %}
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px;">
+                <span style="color:var(--color-muted);">{{ option.name }}</span>
+                <span data-option-selected="{{ option.position }}" style="color:var(--color-ink);">{{ option.selected_value }}</span>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                {% for value in option.values %}
+                  <button
+                    type="button"
+                    data-option-btn
+                    data-option-position="{{ option.position }}"
+                    data-option-value="{{ value | escape }}"
+                    style="min-width:44px;height:38px;padding:0 12px;border:1px solid {% if option.selected_value == value %}#000000{% else %}var(--color-border){% endif %};background:{% if option.selected_value == value %}#EFEBE5{% else %}transparent{% endif %};font-size:11px;cursor:pointer;transition:all 0.2s ease;"
+                  >
+                    {{ value }}
+                  </button>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endunless %}
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <button
+          type="button"
+          class="kora-pill-dark"
+          style="width:100%;"
+          data-pdp-add-btn
+          {% unless current_variant.available %}disabled{% endunless %}
+        >
+          {% if current_variant.available %}ADD TO CART{% else %}SOLD OUT{% endif %}
+        </button>
+
+        <button
+          type="button"
+          class="kora-pill-outline"
+          style="width:100%;"
+          data-open-drawer="kora-sample-drawer"
+        >
+          REQUEST A SAMPLE
+        </button>
+      </div>
+
+      {% if section.settings.pair_product != blank %}
+        {% assign pair = section.settings.pair_product %}
+        <div style="margin-top:32px;padding:16px;background:var(--color-sand);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            {% if pair.featured_image != blank %}
+              <img src="{{ pair.featured_image | image_url: width: 200 }}" alt="{{ pair.title | escape }}" style="width:52px;height:52px;object-fit:contain;">
+            {% endif %}
+            <div>
+              <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--color-muted);">PAIRS WELL WITH</div>
+              <a href="{{ pair.url }}" style="font-size:14px;display:block;margin-top:2px;">{{ pair.title }}</a>
+              <div class="tabular-nums" style="font-size:12px;color:var(--color-muted);">{{ pair.price | money_without_trailing_zeros }}</div>
+            </div>
+          </div>
+          {% if pair.first_available_variant %}
+            <button type="button" class="kora-pill-outline" style="padding:7px 14px;" data-quick-add="{{ pair.first_available_variant.id }}">ADD</button>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Center Column: Interactive Product / Fabric Stage -->
+    <div style="background:var(--color-sand);padding:24px;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:4/4.6;">
+      <div style="display:flex;justify-content:center;gap:18px;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;">
+        <button type="button" data-stage-mode="product" style="background:none;border:0;border-bottom:1px solid #000000;padding-bottom:4px;cursor:pointer;">PRODUCT</button>
+        <button type="button" data-stage-mode="fabric" style="background:none;border:0;border-bottom:1px solid transparent;padding-bottom:4px;cursor:pointer;color:var(--color-muted);">FABRIC</button>
+      </div>
+
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:16px 0;">
+        {% if current_variant.featured_image or product.featured_image %}
+          <img
+            id="kora-pdp-stage-img"
+            src="{{ current_variant.featured_image | default: product.featured_image | image_url: width: 1200 }}"
+            data-product-src="{{ current_variant.featured_image | default: product.featured_image | image_url: width: 1200 }}"
+            data-fabric-src="{{ product.images[1] | default: product.featured_image | image_url: width: 1200 }}"
+            alt="{{ product.title | escape }}"
+            style="width:100%;height:100%;max-height:380px;object-fit:contain;"
+          >
+        {% else %}
+          {{ 'product-1' | placeholder_svg_tag }}
+        {% endif %}
+      </div>
+
+      <p style="margin:0;text-align:center;font-size:11px;color:var(--color-muted);" data-pdp-variant-label>
+        {{ current_variant.title }}
+      </p>
+    </div>
+
+    <!-- Right Column: Details & Accordions -->
+    <div>
+      <p style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-muted);margin:0 0 12px;">DETAILS</p>
+      <div style="font-size:14px;line-height:1.65;color:var(--color-ink);margin-bottom:24px;">
+        {{ product.description }}
+      </div>
+
+      <div style="border-top:1px solid var(--color-border);">
+        {% for block in section.blocks %}
+          {% if block.type == 'accordion' %}
+            <details {{ block.shopify_attributes }} style="border-bottom:1px solid var(--color-border);padding:14px 0;">
+              <summary style="cursor:pointer;font-size:13px;font-weight:500;list-style:none;display:flex;justify-content:space-between;align-items:center;">
+                <span>{{ block.settings.title }}</span>
+                <span>+</span>
+              </summary>
+              <div style="margin-top:10px;font-size:13px;line-height:1.6;color:var(--color-muted);">
+                {{ block.settings.content }}
+              </div>
+            </details>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Dimensions Blueprint Band -->
+  <div style="background:var(--color-sand);padding:72px 0;border-top:1px solid var(--color-border);border-bottom:1px solid var(--color-border);">
+    <div class="kora-container" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:36px;align-items:center;">
+      <div>
+        <p style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-muted);margin:0 0 10px;">SPECIFICATIONS</p>
+        <h2 style="font-size:28px;font-weight:400;margin:0 0 24px;">Dimensions</h2>
+        <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:16px;font-size:13px;">
+          <div style="border-top:1px solid var(--color-border);padding-top:10px;">
+            <div style="font-size:10px;color:var(--color-muted);text-transform:uppercase;">WIDTH</div>
+            <div style="margin-top:4px;font-weight:500;">{{ section.settings.dim_width | default: '2100 mm' }}</div>
+          </div>
+          <div style="border-top:1px solid var(--color-border);padding-top:10px;">
+            <div style="font-size:10px;color:var(--color-muted);text-transform:uppercase;">DEPTH</div>
+            <div style="margin-top:4px;font-weight:500;">{{ section.settings.dim_depth | default: '950 mm' }}</div>
+          </div>
+          <div style="border-top:1px solid var(--color-border);padding-top:10px;">
+            <div style="font-size:10px;color:var(--color-muted);text-transform:uppercase;">HEIGHT</div>
+            <div style="margin-top:4px;font-weight:500;">{{ section.settings.dim_height | default: '420 mm' }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:var(--color-canvas);padding:28px;border:1px solid var(--color-border);text-align:center;">
+        <svg viewBox="0 0 320 120" width="100%" height="120" fill="none" stroke="#5C5951" stroke-width="1.2">
+          <rect x="40" y="34" width="240" height="44" rx="2" />
+          <line x1="56" y1="78" x2="56" y2="100" />
+          <line x1="264" y1="78" x2="264" y2="100" />
+          <line x1="40" y1="18" x2="280" y2="18" stroke-dasharray="3 3" />
+        </svg>
+        <p style="margin:8px 0 0;font-size:11px;color:var(--color-muted);letter-spacing:0.06em;">ARCHITECTURAL CAD SPEC</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Sample Request Drawer (Native Shopify Contact Form) -->
+<div class="kora-drawer-backdrop" id="kora-sample-drawer" aria-hidden="true">
+  <div class="kora-drawer-panel" role="dialog" aria-label="Request a fabric sample">
+    <div style="padding:24px 28px;border-bottom:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:18px;">Request Fabric Sample</span>
+      <button type="button" data-close-drawer style="background:none;border:0;font-size:20px;cursor:pointer;" aria-label="Close">&times;</button>
+    </div>
+
+    {% form 'contact', style: 'padding:28px;display:flex;flex-direction:column;gap:14px;' %}
+      {% if form.posted_successfully? %}
+        <p style="padding:12px;background:var(--color-sand);font-size:13px;">Sample request sent. Our studio will post your swatches within 2 business days.</p>
+      {% endif %}
+      <input type="hidden" name="contact[product]" value="{{ product.title | escape }}">
+      <input type="text" name="contact[name]" placeholder="Full Name" required style="padding:12px;border:1px solid var(--color-border);background:transparent;font-size:13px;">
+      <input type="email" name="contact[email]" placeholder="Email Address" required style="padding:12px;border:1px solid var(--color-border);background:transparent;font-size:13px;">
+      <textarea name="contact[body]" rows="4" placeholder="Postal address & fabric swatches requested..." required style="padding:12px;border:1px solid var(--color-border);background:transparent;font-size:13px;"></textarea>
+      <button type="submit" class="kora-pill-dark">SEND SAMPLE REQUEST</button>
+    {% endform %}
+  </div>
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById('kora-pdp-{{ section.id }}');
+    if (!root) return;
+
+    var variants = {{ product.variants | json }};
+    var selectedOptions = {{ current_variant.options | json }} || [];
+    var currentVariantId = {{ current_variant.id | json }};
+
+    function formatMoney(cents) {
+      return '$' + Math.round(cents / 100).toLocaleString('en-US');
+    }
+
+    function updateVariantUI() {
+      var matched = variants.find(function (v) {
+        return v.options.every(function (opt, idx) {
+          return opt === selectedOptions[idx];
+        });
+      });
+      if (!matched) return;
+      currentVariantId = matched.id;
+
+      root.querySelectorAll('[data-pdp-variant-label]').forEach(function (el) {
+        el.textContent = matched.title;
+      });
+      root.querySelectorAll('[data-pdp-price], [data-pdp-price-main]').forEach(function (el) {
+        el.textContent = formatMoney(matched.price);
+      });
+      root.querySelectorAll('[data-pdp-add-btn]').forEach(function (btn) {
+        btn.disabled = !matched.available;
+        btn.textContent = matched.available ? 'ADD TO CART' : 'SOLD OUT';
+      });
+      var stageImg = document.getElementById('kora-pdp-stage-img');
+      if (stageImg && matched.featured_image && matched.featured_image.src) {
+        stageImg.dataset.productSrc = matched.featured_image.src;
+        stageImg.src = matched.featured_image.src;
+      }
+    }
+
+    root.querySelectorAll('[data-option-btn]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var pos = parseInt(btn.dataset.optionPosition, 10) - 1;
+        var val = btn.dataset.optionValue;
+        selectedOptions[pos] = val;
+
+        var label = root.querySelector('[data-option-selected="' + btn.dataset.optionPosition + '"]');
+        if (label) label.textContent = val;
+
+        root.querySelectorAll('[data-option-btn][data-option-position="' + btn.dataset.optionPosition + '"]').forEach(function (b) {
+          var active = b === btn;
+          b.style.borderColor = active ? '#000000' : 'var(--color-border)';
+          b.style.background = active ? '#EFEBE5' : 'transparent';
+        });
+
+        updateVariantUI();
+      });
+    });
+
+    root.querySelectorAll('[data-stage-mode]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var mode = btn.dataset.stageMode;
+        var stageImg = document.getElementById('kora-pdp-stage-img');
+        if (stageImg) {
+          stageImg.src = mode === 'fabric' ? stageImg.dataset.fabricSrc : stageImg.dataset.productSrc;
+        }
+        root.querySelectorAll('[data-stage-mode]').forEach(function (b) {
+          var active = b === btn;
+          b.style.borderBottomColor = active ? '#000000' : 'transparent';
+          b.style.color = active ? '#000000' : 'var(--color-muted)';
+        });
+      });
+    });
+
+    root.querySelectorAll('[data-pdp-add-btn]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (!currentVariantId) return;
+        fetch('/cart/add.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: [{ id: currentVariantId, quantity: 1 }] })
+        }).then(function () {
+          if (typeof window.KoraRefreshCart === 'function') window.KoraRefreshCart();
+          var cartDrawer = document.getElementById('kora-cart-drawer');
+          if (cartDrawer) {
+            cartDrawer.classList.add('is-open');
+          } else {
+            window.location.href = '/cart';
+          }
+        });
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Product Main",
+  "settings": [
+    {
+      "type": "product",
+      "id": "pair_product",
+      "label": "Pairs Well With Product"
+    },
+    {
+      "type": "text",
+      "id": "dim_width",
+      "label": "Width Spec",
+      "default": "2100 mm"
+    },
+    {
+      "type": "text",
+      "id": "dim_depth",
+      "label": "Depth Spec",
+      "default": "950 mm"
+    },
+    {
+      "type": "text",
+      "id": "dim_height",
+      "label": "Height Spec",
+      "default": "420 mm"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "accordion",
+      "name": "Detail Accordion",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading",
+          "default": "Materials & Construction"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<p>Handcrafted using FSC-certified Kwila hardwood and marine-grade Sunbrella performance upholstery.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Main",
+      "blocks": [
+        { "type": "accordion", "settings": { "title": "Materials & Construction" } },
+        { "type": "accordion", "settings": { "title": "Shipping & Lead Time" } },
+        { "type": "accordion", "settings": { "title": "Warranty & Care" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

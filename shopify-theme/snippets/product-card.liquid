@@ -1,0 +1,43 @@
+<article class="kora-product-card">
+  <div style="display:flex;align-items:center;justify-content:space-between;height:20px;">
+    {% if product.tags contains 'New' or product.tags contains 'NEW' %}
+      <span style="font-size:10px;letter-spacing:0.07em;text-transform:uppercase;font-weight:500;color:var(--color-muted);">NEW</span>
+    {% else %}
+      <span></span>
+    {% endif %}
+
+    {% if product.first_available_variant %}
+      <button type="button" class="kora-quick-add" data-quick-add="{{ product.first_available_variant.id }}">
+        Quick Add
+      </button>
+    {% endif %}
+  </div>
+
+  <a href="{{ product.url }}" class="kora-product-card-img-wrap">
+    {% if product.featured_image %}
+      <img
+        src="{{ product.featured_image | image_url: width: 900 }}"
+        alt="{{ product.featured_image.alt | default: product.title | escape }}"
+        loading="lazy"
+        class="kora-product-card-img"
+      >
+    {% else %}
+      {{ 'product-1' | placeholder_svg_tag: 'kora-product-card-img' }}
+    {% endif %}
+  </a>
+
+  <a href="{{ product.url }}" style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding-top:8px;">
+    <div style="min-width:0;">
+      <div style="font-size:14px;color:var(--color-ink);">{{ product.title }}</div>
+      {% if product.type != blank %}
+        <div style="margin-top:4px;font-size:10px;text-transform:uppercase;letter-spacing:0.05em;color:var(--color-muted);">{{ product.type }}</div>
+      {% endif %}
+      {% if product.vendor != blank %}
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.05em;color:#848484;">{{ product.vendor }}</div>
+      {% endif %}
+    </div>
+    <span class="tabular-nums" style="font-size:13px;color:var(--color-muted);flex-shrink:0;">
+      {{ product.price | money_without_trailing_zeros }}
+    </span>
+  </a>
+</article>

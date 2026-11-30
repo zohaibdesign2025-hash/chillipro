@@ -1,0 +1,158 @@
+<section
+  class="reveal-fade"
+  data-kora-category-tabs="{{ section.id }}"
+  style="padding:112px 0;background:var(--color-canvas, #FBF7EF);"
+>
+  <div class="kora-container" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));gap:56px;align-items:center;">
+    <!-- Left Showcase Media -->
+    <div style="position:relative;aspect-ratio:4/4.4;background:var(--color-sand, #F3F0EA);overflow:hidden;">
+      {% for block in section.blocks %}
+        <div
+          data-cat-panel="{{ forloop.index0 }}"
+          style="{% unless forloop.first %}display:none;{% endunless %}width:100%;height:100%;"
+        >
+          {% if block.settings.image != blank %}
+            <img
+              src="{{ block.settings.image | image_url: width: 1200 }}"
+              alt="{{ block.settings.title | escape }}"
+              loading="lazy"
+              style="width:100%;height:100%;object-fit:cover;display:block;"
+            >
+          {% else %}
+            {{ 'collection-1' | placeholder_svg_tag }}
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Right Interactive Category List -->
+    <div style="max-width:480px;">
+      {% if section.settings.kicker != blank %}
+        <p style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-muted);margin:0 0 18px;">
+          {{ section.settings.kicker }}
+        </p>
+      {% endif %}
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        {% for block in section.blocks %}
+          <div {{ block.shopify_attributes }} style="border-bottom:1px solid var(--color-border);padding:16px 0;">
+            <button
+              type="button"
+              data-cat-trigger="{{ forloop.index0 }}"
+              style="width:100%;background:none;border:0;padding:0;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;color:{% if forloop.first %}var(--color-ink){% else %}rgba(92,89,81,0.55){% endif %};transition:color 0.25s ease;"
+            >
+              <span style="font-size:clamp(26px, 3vw, 34px);line-height:1.15;letter-spacing:-0.02em;font-weight:400;">
+                {{ block.settings.title | default: 'Outdoor Furniture' }}
+              </span>
+              <span style="font-size:14px;">&rarr;</span>
+            </button>
+
+            <div
+              data-cat-body="{{ forloop.index0 }}"
+              style="{% unless forloop.first %}display:none;{% endunless %}margin-top:12px;"
+            >
+              {% if block.settings.description != blank %}
+                <p style="font-size:13px;line-height:1.65;color:var(--color-muted);margin:0 0 16px;">
+                  {{ block.settings.description }}
+                </p>
+              {% endif %}
+              <a
+                href="{{ block.settings.link | default: routes.all_products_collection_url }}"
+                class="kora-pill-outline"
+              >
+                {{ block.settings.cta_label | default: 'VIEW COLLECTION' }}
+              </a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var root = document.querySelector('[data-kora-category-tabs="{{ section.id }}"]');
+    if (!root) return;
+    var triggers = root.querySelectorAll('[data-cat-trigger]');
+    var panels = root.querySelectorAll('[data-cat-panel]');
+    var bodies = root.querySelectorAll('[data-cat-body]');
+
+    triggers.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = btn.dataset.catTrigger;
+        triggers.forEach(function (t) {
+          t.style.color = t.dataset.catTrigger === idx ? 'var(--color-ink)' : 'rgba(92,89,81,0.55)';
+        });
+        panels.forEach(function (p) {
+          p.style.display = p.dataset.catPanel === idx ? 'block' : 'none';
+        });
+        bodies.forEach(function (b) {
+          b.style.display = b.dataset.catBody === idx ? 'block' : 'none';
+        });
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Category Tabs Showcase",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Eyebrow Kicker",
+      "default": "CURATED COLLECTIONS"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category Tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Daybeds"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Architectural outdoor daybeds crafted from solid hardwood and Sunbrella marine fabrics."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Showcase Image"
+        },
+        {
+          "type": "text",
+          "id": "cta_label",
+          "label": "CTA Label",
+          "default": "EXPLORE DAYBEDS"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Collection Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Category Tabs Showcase",
+      "blocks": [
+        { "type": "category", "settings": { "title": "Daybeds" } },
+        { "type": "category", "settings": { "title": "Bean Bags" } },
+        { "type": "category", "settings": { "title": "Hammocks" } },
+        { "type": "category", "settings": { "title": "Lounge Chairs" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

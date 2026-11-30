@@ -1,0 +1,169 @@
+<section
+  class="kora-slideshow"
+  data-kora-slideshow
+  data-interval="{{ section.settings.interval_ms | default: 5500 }}"
+>
+  {% for block in section.blocks %}
+    <div
+      {{ block.shopify_attributes }}
+      class="kora-slide {% if forloop.first %}is-active{% endif %}"
+    >
+      {% if block.settings.image != blank %}
+        <img
+          src="{{ block.settings.image | image_url: width: 2200 }}"
+          alt="{{ block.settings.heading_line_1 | escape }}"
+        >
+      {% else %}
+        {{ 'lifestyle-2' | placeholder_svg_tag }}
+      {% endif %}
+
+      <div
+        style="position:absolute;inset:0;background:linear-gradient(270deg, rgba(0,0,0,0.52) 0%, rgba(0,0,0,0.18) 55%, rgba(0,0,0,0.08) 100%);"
+      ></div>
+
+      <div
+        class="kora-container"
+        style="position:relative;z-index:2;height:100%;display:flex;align-items:center;justify-content:flex-end;"
+      >
+        <div style="max-width:440px;color:#FBF7EF;">
+          {% if block.settings.kicker != blank %}
+            <p style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(251,247,239,0.85);margin:0 0 12px;">
+              {{ block.settings.kicker }}
+            </p>
+          {% endif %}
+
+          <h2 style="font-size:clamp(34px, 4vw, 48px);line-height:1.06;font-weight:400;letter-spacing:-0.02em;margin:0;">
+            {{ block.settings.heading_line_1 | default: 'Free-standing' }}<br>
+            {{ block.settings.heading_line_2 | default: 'hammocks' }}
+          </h2>
+
+          {% if block.settings.description != blank %}
+            <p style="margin-top:16px;font-size:13px;line-height:1.65;color:rgba(251,247,239,0.9);">
+              {{ block.settings.description }}
+            </p>
+          {% endif %}
+
+          {% if block.settings.cta_label != blank %}
+            <div style="margin-top:24px;">
+              <a
+                href="{{ block.settings.cta_link | default: routes.all_products_collection_url }}"
+                class="kora-pill-light"
+              >
+                {{ block.settings.cta_label }}
+              </a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+
+  {% if section.blocks.size > 1 %}
+    <button
+      type="button"
+      data-slide-prev
+      aria-label="Previous slide"
+      style="position:absolute;left:24px;top:50%;transform:translateY(-50%);z-index:4;width:40px;height:40px;border-radius:9999px;background:rgba(251,247,239,0.2);backdrop-filter:blur(6px);border:1px solid rgba(251,247,239,0.45);color:#FBF7EF;cursor:pointer;display:flex;align-items:center;justify-content:center;"
+    >
+      &larr;
+    </button>
+    <button
+      type="button"
+      data-slide-next
+      aria-label="Next slide"
+      style="position:absolute;right:24px;top:50%;transform:translateY(-50%);z-index:4;width:40px;height:40px;border-radius:9999px;background:rgba(251,247,239,0.2);backdrop-filter:blur(6px);border:1px solid rgba(251,247,239,0.45);color:#FBF7EF;cursor:pointer;display:flex;align-items:center;justify-content:center;"
+    >
+      &rarr;
+    </button>
+
+    <div
+      style="position:absolute;bottom:24px;left:50%;transform:translateX(-50%);z-index:4;display:flex;gap:8px;align-items:center;"
+    >
+      {% for block in section.blocks %}
+        <button
+          type="button"
+          data-slide-dot
+          aria-label="Slide {{ forloop.index }}"
+          class="{% if forloop.first %}is-active{% endif %}"
+          style="width:24px;height:2px;border:0;padding:0;cursor:pointer;background:rgba(251,247,239,0.85);"
+        ></button>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+
+{% schema %}
+{
+  "name": "Auto-Changing Slideshow",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "range",
+      "id": "interval_ms",
+      "label": "Slide Duration (ms)",
+      "min": 3000,
+      "max": 9000,
+      "step": 500,
+      "default": 5500
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Banner Image"
+        },
+        {
+          "type": "text",
+          "id": "kicker",
+          "label": "Kicker",
+          "default": "SCULPTURAL COMFORT"
+        },
+        {
+          "type": "text",
+          "id": "heading_line_1",
+          "label": "Heading Line 1",
+          "default": "Free-standing"
+        },
+        {
+          "type": "text",
+          "id": "heading_line_2",
+          "label": "Heading Line 2",
+          "default": "hammocks"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Designed for slower moments. Softly structured, considered in every detail, and crafted to endure the seasons."
+        },
+        {
+          "type": "text",
+          "id": "cta_label",
+          "label": "CTA Label",
+          "default": "EXPLORE HAMMOCKS & STANDS"
+        },
+        {
+          "type": "url",
+          "id": "cta_link",
+          "label": "CTA Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Auto-Changing Slideshow",
+      "blocks": [
+        { "type": "slide", "settings": { "kicker": "SCULPTURAL COMFORT", "heading_line_1": "Free-standing", "heading_line_2": "hammocks" } },
+        { "type": "slide", "settings": { "kicker": "OUTDOOR ARCHITECTURE", "heading_line_1": "Tailored indoor-out", "heading_line_2": "bean bags" } },
+        { "type": "slide", "settings": { "kicker": "COASTAL SANCTUARY", "heading_line_1": "Solid hardwood", "heading_line_2": "daybeds" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

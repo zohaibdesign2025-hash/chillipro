@@ -1,0 +1,148 @@
+<section
+  class="reveal-fade"
+  data-kora-featured-tabs="{{ section.id }}"
+  style="padding:104px 0;background:var(--color-canvas, #FBF7EF);"
+>
+  <div class="kora-container">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:36px;">
+      <div>
+        <h2 style="font-size:clamp(34px, 4vw, 48px);line-height:1.05;font-weight:400;letter-spacing:-0.02em;margin:0;">
+          {{ section.settings.heading | default: 'Live Slow.' }}
+        </h2>
+        {% if section.settings.subtext != blank %}
+          <p style="margin-top:10px;font-size:13px;color:var(--color-muted);max-width:440px;">
+            {{ section.settings.subtext }}
+          </p>
+        {% endif %}
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;">
+        {% for block in section.blocks %}
+          <button
+            type="button"
+            data-tab-trigger="{{ forloop.index0 }}"
+            style="background:none;border:0;border-bottom:1px solid {% if forloop.first %}var(--color-ink){% else %}transparent{% endif %};padding:4px 0;cursor:pointer;font-size:13px;color:{% if forloop.first %}var(--color-ink){% else %}var(--color-muted){% endif %};transition:all 0.2s ease;"
+          >
+            {{ block.settings.tab_label | default: block.settings.collection.title | default: 'Collection' }}
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% for block in section.blocks %}
+      <div
+        {{ block.shopify_attributes }}
+        data-tab-panel="{{ forloop.index0 }}"
+        style="{% unless forloop.first %}display:none;{% endunless %}"
+      >
+        {% assign target_collection = block.settings.collection %}
+        <div class="kora-card-grid">
+          {% if target_collection != blank and target_collection.products_count > 0 %}
+            {% for product in target_collection.products limit: section.settings.products_limit %}
+              {% render 'product-card', product: product %}
+            {% endfor %}
+          {% else %}
+            {% for product in collections.all.products limit: section.settings.products_limit %}
+              {% render 'product-card', product: product %}
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        <div style="margin-top:40px;text-align:center;">
+          <a
+            href="{{ target_collection.url | default: routes.all_products_collection_url }}"
+            class="kora-pill-outline"
+          >
+            {{ section.settings.view_all_label | default: 'VIEW ALL PRODUCTS' }}
+          </a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<script>
+  (function () {
+    var root = document.querySelector('[data-kora-featured-tabs="{{ section.id }}"]');
+    if (!root) return;
+    var triggers = root.querySelectorAll('[data-tab-trigger]');
+    var panels = root.querySelectorAll('[data-tab-panel]');
+    triggers.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = btn.dataset.tabTrigger;
+        triggers.forEach(function (t) {
+          var active = t.dataset.tabTrigger === idx;
+          t.style.color = active ? 'var(--color-ink)' : 'var(--color-muted)';
+          t.style.borderBottomColor = active ? 'var(--color-ink)' : 'transparent';
+        });
+        panels.forEach(function (p) {
+          p.style.display = p.dataset.tabPanel === idx ? 'block' : 'none';
+        });
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Featured Collection Tabs",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Live Slow."
+    },
+    {
+      "type": "text",
+      "id": "subtext",
+      "label": "Subtitle",
+      "default": "Discover signature silhouettes made to order for coastal terraces, courtyards, and serene interiors."
+    },
+    {
+      "type": "range",
+      "id": "products_limit",
+      "label": "Products Per Tab",
+      "min": 3,
+      "max": 12,
+      "step": 3,
+      "default": 6
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "View All Label",
+      "default": "VIEW ALL PRODUCTS"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection_tab",
+      "name": "Collection Tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "tab_label",
+          "label": "Tab Title Override"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured Collection Tabs",
+      "blocks": [
+        { "type": "collection_tab", "settings": { "tab_label": "All Pieces" } },
+        { "type": "collection_tab", "settings": { "tab_label": "Daybeds" } },
+        { "type": "collection_tab", "settings": { "tab_label": "Bean Bags" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

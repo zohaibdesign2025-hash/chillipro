@@ -1,0 +1,195 @@
+<section style="padding:120px 0 96px;background:var(--color-canvas, #FBF7EF);">
+  <div class="kora-container">
+    <!-- Editorial Collection Header -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:24px;align-items:end;padding-bottom:44px;border-bottom:1px solid var(--color-border);">
+      <div>
+        <p style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-muted);margin:0 0 12px;">
+          COLLECTION &bull; {{ collection.products_count }} {{ collection.products_count | pluralize: 'PIECE', 'PIECES' }}
+        </p>
+        <h1 style="font-size:clamp(34px, 4.2vw, 52px);line-height:1.05;font-weight:400;letter-spacing:-0.025em;margin:0;">
+          {{ collection.title }}
+        </h1>
+      </div>
+
+      {% if collection.description != blank %}
+        <div style="font-size:14px;line-height:1.65;color:var(--color-muted);max-width:480px;">
+          {{ collection.description }}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Filter & View Controls Bar -->
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;">
+      <div style="display:flex;align-items:center;gap:16px;">
+        <button
+          type="button"
+          data-open-drawer="kora-filter-drawer"
+          class="kora-pill-outline"
+          style="padding:8px 18px;"
+        >
+          FILTER &amp; SORT
+        </button>
+
+        {% assign active_filters_count = 0 %}
+        {% for filter in collection.filters %}
+          {% assign active_filters_count = active_filters_count | plus: filter.active_values.size %}
+        {% endfor %}
+        {% if active_filters_count > 0 %}
+          <a href="{{ collection.url }}" style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-muted);text-decoration:underline;">
+            Clear filters ({{ active_filters_count }})
+          </a>
+        {% endif %}
+      </div>
+
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div style="display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:var(--color-muted);">
+          <span>VIEW:</span>
+          <button type="button" data-grid-toggle="2" style="background:none;border:0;cursor:pointer;font-size:11px;color:var(--color-muted);">2 COL</button>
+          <button type="button" data-grid-toggle="3" style="background:none;border:0;cursor:pointer;font-size:11px;color:var(--color-ink);font-weight:600;">3 COL</button>
+        </div>
+
+        <select
+          aria-label="Sort products"
+          onchange="window.location.search = '?sort_by=' + this.value"
+          style="background:transparent;border:1px solid var(--color-border);padding:7px 12px;font-size:12px;color:var(--color-ink);"
+        >
+          {% for option in collection.sort_options %}
+            <option value="{{ option.value }}" {% if option.value == collection.sort_by %}selected{% endif %}>
+              {{ option.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <!-- Product Grid (2 per row on mobile, no slider) -->
+    {% paginate collection.products by section.settings.products_per_page %}
+      <div id="kora-collection-grid" class="kora-collection-grid">
+        {% for product in collection.products %}
+          {% render 'product-card', product: product %}
+        {% else %}
+          <div style="grid-column:1/-1;padding:64px 0;text-align:center;">
+            <p style="font-size:16px;color:var(--color-muted);margin:0 0 20px;">No pieces match these filters.</p>
+            <a href="{{ collection.url }}" class="kora-pill-outline">RESET FILTERS</a>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if paginate.pages > 1 %}
+        <nav aria-label="Pagination" style="margin-top:48px;display:flex;justify-content:center;gap:12px;font-size:12px;">
+          {% if paginate.previous %}
+            <a href="{{ paginate.previous.url }}" class="kora-pill-outline">PREVIOUS</a>
+          {% endif %}
+          <span style="padding:10px 14px;color:var(--color-muted);">Page {{ paginate.current_page }} of {{ paginate.pages }}</span>
+          {% if paginate.next %}
+            <a href="{{ paginate.next.url }}" class="kora-pill-outline">NEXT</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% endpaginate %}
+  </div>
+</section>
+
+<!-- Slide-Out Native Storefront Filter Drawer -->
+<div class="kora-drawer-backdrop" id="kora-filter-drawer" aria-hidden="true">
+  <div class="kora-drawer-panel" role="dialog" aria-label="Filter collection">
+    <div style="padding:24px 28px;border-bottom:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:18px;font-weight:400;">Filter &amp; Refine</span>
+      <button type="button" data-close-drawer style="background:none;border:0;font-size:20px;cursor:pointer;" aria-label="Close filters">&times;</button>
+    </div>
+
+    <form id="KoraFacetForm" method="get" action="{{ collection.url }}" style="flex:1;overflow-y:auto;padding:24px 28px;">
+      {% for filter in collection.filters %}
+        <div style="border-bottom:1px solid var(--color-border);padding:16px 0;">
+          <p style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-ink);margin:0 0 12px;">
+            {{ filter.label }}
+          </p>
+
+          {% case filter.type %}
+            {% when 'boolean' or 'list' %}
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                {% for value in filter.values %}
+                  <label style="display:flex;align-items:center;justify-content:space-between;font-size:13px;cursor:pointer;color:{% if value.count == 0 and value.active == false %}var(--color-muted){% else %}var(--color-ink){% endif %};">
+                    <span style="display:flex;align-items:center;gap:10px;">
+                      <input
+                        type="checkbox"
+                        name="{{ value.param_name }}"
+                        value="{{ value.value }}"
+                        {% if value.active %}checked{% endif %}
+                        {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                      >
+                      <span>{{ value.label }}</span>
+                    </span>
+                    <span class="tabular-nums" style="font-size:11px;color:var(--color-muted);">({{ value.count }})</span>
+                  </label>
+                {% endfor %}
+              </div>
+
+            {% when 'price_range' %}
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div>
+                  <label style="display:block;font-size:10px;text-transform:uppercase;color:var(--color-muted);margin-bottom:4px;">Min</label>
+                  <input
+                    type="number"
+                    name="{{ filter.min_value.param_name }}"
+                    value="{{ filter.min_value.value | money_without_currency | replace: ',', '' }}"
+                    placeholder="0"
+                    style="width:100%;padding:8px 10px;border:1px solid var(--color-border);background:transparent;font-size:13px;"
+                  >
+                </div>
+                <div>
+                  <label style="display:block;font-size:10px;text-transform:uppercase;color:var(--color-muted);margin-bottom:4px;">Max</label>
+                  <input
+                    type="number"
+                    name="{{ filter.max_value.param_name }}"
+                    value="{{ filter.max_value.value | money_without_currency | replace: ',', '' }}"
+                    placeholder="{{ filter.range_max | money_without_currency | replace: ',', '' }}"
+                    style="width:100%;padding:8px 10px;border:1px solid var(--color-border);background:transparent;font-size:13px;"
+                  >
+                </div>
+              </div>
+          {% endcase %}
+        </div>
+      {% endfor %}
+
+      <div style="padding-top:24px;display:flex;gap:12px;">
+        <button type="submit" class="kora-pill-dark" style="flex:1;">APPLY FILTERS</button>
+        <a href="{{ collection.url }}" class="kora-pill-outline">RESET</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var grid = document.getElementById('kora-collection-grid');
+    if (!grid) return;
+    document.querySelectorAll('[data-grid-toggle]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var cols = btn.dataset.gridToggle;
+        grid.classList.toggle('is-2col', cols === '2');
+        document.querySelectorAll('[data-grid-toggle]').forEach(function (b) {
+          b.style.color = b === btn ? 'var(--color-ink)' : 'var(--color-muted)';
+          b.style.fontWeight = b === btn ? '600' : '400';
+        });
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Collection Main",
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "Products Per Page",
+      "min": 6,
+      "max": 24,
+      "step": 3,
+      "default": 12
+    }
+  ]
+}
+{% endschema %}

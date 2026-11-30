@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>
+    {{ page_title }}{% if current_page != 1 %} &ndash; Page {{ current_page }}{% endif %}{% unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless %}
+  </title>
+
+  {% if page_description %}
+    <meta name="description" content="{{ page_description | escape }}">
+  {% endif %}
+
+  <link rel="canonical" href="{{ canonical_url }}">
+
+  {{ settings.type_heading | font_face: font_display: 'swap' }}
+  {{ settings.type_body | font_face: font_display: 'swap' }}
+
+  <style>
+    :root {
+      --color-canvas: {{ settings.color_canvas | default: '#FBF7EF' }};
+      --color-sand: {{ settings.color_sand | default: '#F3F0EA' }};
+      --color-sand-deep: {{ settings.color_sand_deep | default: '#EFEBE5' }};
+      --color-border: {{ settings.color_border | default: '#D7D4CF' }};
+      --color-ink: {{ settings.color_ink | default: '#262525' }};
+      --color-muted: {{ settings.color_muted | default: '#5C5951' }};
+      --font-heading: {{ settings.type_heading.family }}, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: {{ settings.type_body.family }}, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+  </style>
+
+  {{ 'theme.css' | asset_url | stylesheet_tag }}
+  {{ content_for_header }}
+</head>
+<body class="template-{{ template.name | handle }}">
+  <a class="skip-link" href="#MainContent">Skip to content</a>
+
+  {% sections 'header-group' %}
+
+  <main id="MainContent" role="main">
+    {{ content_for_layout }}
+  </main>
+
+  {% sections 'footer-group' %}
+
+  {% section 'cart-drawer' %}
+  {% section 'search-drawer' %}
+
+  <script>
+    window.KoraTheme = {
+      moneyFormat: {{ shop.money_format | json }},
+      routes: {
+        cartUrl: {{ routes.cart_url | json }},
+        cartAddUrl: {{ routes.cart_add_url | json }},
+        cartChangeUrl: {{ routes.cart_change_url | json }},
+        searchUrl: {{ routes.predictive_search_url | json }}
+      }
+    };
+  </script>
+  <script src="{{ 'theme.js' | asset_url }}" defer></script>
+</body>
+</html>

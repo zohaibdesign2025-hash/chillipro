@@ -1,0 +1,234 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero-banner",
+      "settings": {
+        "heading_line_1": "The Art",
+        "heading_line_2": "of Living Outdoors",
+        "subtext": "Crafted with enduring materials, designed for relaxed outdoor architecture and quiet coastal living.",
+        "cta_label": "EXPLORE COLLECTION"
+      }
+    },
+    "categories": {
+      "type": "category-tabs",
+      "blocks": {
+        "cat_1": {
+          "type": "category",
+          "settings": {
+            "title": "Daybeds",
+            "cta_label": "EXPLORE DAYBEDS"
+          }
+        },
+        "cat_2": {
+          "type": "category",
+          "settings": {
+            "title": "Bean Bags",
+            "cta_label": "EXPLORE BEAN BAGS"
+          }
+        },
+        "cat_3": {
+          "type": "category",
+          "settings": {
+            "title": "Hammocks",
+            "cta_label": "EXPLORE HAMMOCKS"
+          }
+        },
+        "cat_4": {
+          "type": "category",
+          "settings": {
+            "title": "Lounge Chairs",
+            "cta_label": "EXPLORE LOUNGE CHAIRS"
+          }
+        }
+      },
+      "block_order": ["cat_1", "cat_2", "cat_3", "cat_4"]
+    },
+    "benefits": {
+      "type": "benefits-row",
+      "blocks": {
+        "b_1": {
+          "type": "benefit",
+          "settings": {
+            "title": "Marine-Grade Fabrics"
+          }
+        },
+        "b_2": {
+          "type": "benefit",
+          "settings": {
+            "title": "FSC Kwila Hardwood"
+          }
+        },
+        "b_3": {
+          "type": "benefit",
+          "settings": {
+            "title": "5-Year Structural Warranty"
+          }
+        },
+        "b_4": {
+          "type": "benefit",
+          "settings": {
+            "title": "Architectural Proportions"
+          }
+        }
+      },
+      "block_order": ["b_1", "b_2", "b_3", "b_4"]
+    },
+    "slideshow": {
+      "type": "editorial-slideshow",
+      "settings": {
+        "interval_ms": 5500
+      },
+      "blocks": {
+        "s_1": {
+          "type": "slide",
+          "settings": {
+            "kicker": "SCULPTURAL COMFORT",
+            "heading_line_1": "Free-standing",
+            "heading_line_2": "hammocks",
+            "cta_label": "EXPLORE HAMMOCKS & STANDS"
+          }
+        },
+        "s_2": {
+          "type": "slide",
+          "settings": {
+            "kicker": "OUTDOOR ARCHITECTURE",
+            "heading_line_1": "Tailored indoor-out",
+            "heading_line_2": "bean bags",
+            "cta_label": "EXPLORE BEAN BAGS"
+          }
+        },
+        "s_3": {
+          "type": "slide",
+          "settings": {
+            "kicker": "COASTAL SANCTUARY",
+            "heading_line_1": "Solid hardwood",
+            "heading_line_2": "daybeds",
+            "cta_label": "EXPLORE DAYBEDS"
+          }
+        }
+      },
+      "block_order": ["s_1", "s_2", "s_3"]
+    },
+    "featured": {
+      "type": "featured-collection",
+      "blocks": {
+        "t_1": {
+          "type": "collection_tab",
+          "settings": {
+            "tab_label": "All Pieces"
+          }
+        },
+        "t_2": {
+          "type": "collection_tab",
+          "settings": {
+            "tab_label": "Daybeds"
+          }
+        },
+        "t_3": {
+          "type": "collection_tab",
+          "settings": {
+            "tab_label": "Bean Bags"
+          }
+        }
+      },
+      "block_order": ["t_1", "t_2", "t_3"]
+    },
+    "story": {
+      "type": "our-story",
+      "blocks": {
+        "st_1": {
+          "type": "chapter",
+          "settings": {
+            "title": "Our Story",
+            "grayscale": true
+          }
+        },
+        "st_2": {
+          "type": "chapter",
+          "settings": {
+            "title": "Craft & Process",
+            "grayscale": true
+          }
+        },
+        "st_3": {
+          "type": "chapter",
+          "settings": {
+            "title": "Material Library",
+            "grayscale": false
+          }
+        }
+      },
+      "block_order": ["st_1", "st_2", "st_3"]
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "blocks": {
+        "q_1": {
+          "type": "quote",
+          "settings": {
+            "quote": "Effortlessly bridges indoor elegance with rugged outdoor durability. A quiet masterpiece for coastal terraces.",
+            "author": "ARCHITECTURAL DIGEST"
+          }
+        },
+        "q_2": {
+          "type": "quote",
+          "settings": {
+            "quote": "The tactile Sunbrella fabrics and solid Kwila joinery set an enviable benchmark for relaxed outdoor living.",
+            "author": "VOGUE LIVING"
+          }
+        }
+      },
+      "block_order": ["q_1", "q_2"]
+    },
+    "journals": {
+      "type": "recent-journals",
+      "blocks": {
+        "j_1": {
+          "type": "journal",
+          "settings": {
+            "date": "DESIGN NOTES",
+            "title": "Designing Calm Outdoor Courtyards"
+          }
+        },
+        "j_2": {
+          "type": "journal",
+          "settings": {
+            "date": "MATERIALS",
+            "title": "Selecting Marine-Grade Upholstery"
+          }
+        },
+        "j_3": {
+          "type": "journal",
+          "settings": {
+            "date": "CRAFT",
+            "title": "Caring for FSC Kwila Hardwood"
+          }
+        }
+      },
+      "block_order": ["j_1", "j_2", "j_3"]
+    },
+    "social": {
+      "type": "social-strip",
+      "blocks": {
+        "p_1": { "type": "photo" },
+        "p_2": { "type": "photo" },
+        "p_3": { "type": "photo" },
+        "p_4": { "type": "photo" },
+        "p_5": { "type": "photo" },
+        "p_6": { "type": "photo" }
+      },
+      "block_order": ["p_1", "p_2", "p_3", "p_4", "p_5", "p_6"]
+    }
+  },
+  "order": [
+    "hero",
+    "categories",
+    "benefits",
+    "slideshow",
+    "featured",
+    "story",
+    "testimonials",
+    "journals",
+    "social"
+  ]
+}

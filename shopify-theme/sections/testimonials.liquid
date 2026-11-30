@@ -1,0 +1,125 @@
+<section
+  class="reveal-fade"
+  data-kora-testimonials="{{ section.id }}"
+  style="padding:104px 0;background:var(--color-sand, #F3F0EA);"
+>
+  <div class="kora-container" style="max-width:960px;text-align:center;">
+    <p style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--color-muted);margin:0 0 28px;">
+      {{ section.settings.kicker | default: 'IN THE PRESS' }}
+    </p>
+
+    {% for block in section.blocks %}
+      <blockquote
+        {{ block.shopify_attributes }}
+        data-quote-panel="{{ forloop.index0 }}"
+        style="{% unless forloop.first %}display:none;{% endunless %}margin:0;"
+      >
+        <p style="font-size:clamp(22px, 3vw, 32px);line-height:1.35;font-weight:400;letter-spacing:-0.015em;color:var(--color-ink);margin:0 0 28px;">
+          &ldquo;{{ block.settings.quote }}&rdquo;
+        </p>
+        <footer style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-muted);">
+          {{ block.settings.author }}
+        </footer>
+      </blockquote>
+    {% endfor %}
+
+    {% if section.blocks.size > 1 %}
+      <div style="margin-top:32px;display:flex;justify-content:center;gap:12px;">
+        <button
+          type="button"
+          data-quote-prev
+          aria-label="Previous testimonial"
+          style="width:36px;height:36px;border-radius:9999px;border:1px solid var(--color-border);background:transparent;cursor:pointer;"
+        >
+          &larr;
+        </button>
+        <button
+          type="button"
+          data-quote-next
+          aria-label="Next testimonial"
+          style="width:36px;height:36px;border-radius:9999px;border:1px solid var(--color-border);background:transparent;cursor:pointer;"
+        >
+          &rarr;
+        </button>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<script>
+  (function () {
+    var root = document.querySelector('[data-kora-testimonials="{{ section.id }}"]');
+    if (!root) return;
+    var panels = root.querySelectorAll('[data-quote-panel]');
+    if (panels.length <= 1) return;
+    var idx = 0;
+
+    function show(next) {
+      idx = (next + panels.length) % panels.length;
+      panels.forEach(function (p, i) {
+        p.style.display = i === idx ? 'block' : 'none';
+      });
+    }
+
+    var prev = root.querySelector('[data-quote-prev]');
+    var next = root.querySelector('[data-quote-next]');
+    if (prev) prev.addEventListener('click', function () { show(idx - 1); });
+    if (next) next.addEventListener('click', function () { show(idx + 1); });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Testimonials & Press",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Eyebrow",
+      "default": "IN THE PRESS"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "quote",
+      "name": "Testimonial",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote",
+          "default": "Effortlessly bridges indoor elegance with rugged outdoor durability. A quiet masterpiece for coastal terraces."
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Source / Author",
+          "default": "ARCHITECTURAL DIGEST"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Testimonials & Press",
+      "blocks": [
+        {
+          "type": "quote",
+          "settings": {
+            "quote": "Effortlessly bridges indoor elegance with rugged outdoor durability. A quiet masterpiece for coastal terraces.",
+            "author": "ARCHITECTURAL DIGEST"
+          }
+        },
+        {
+          "type": "quote",
+          "settings": {
+            "quote": "The tactile Sunbrella fabrics and solid Kwila joinery set an enviable benchmark for relaxed outdoor living.",
+            "author": "VOGUE LIVING"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

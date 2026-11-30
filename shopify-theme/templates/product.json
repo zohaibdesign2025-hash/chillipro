@@ -1,0 +1,60 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "a_1": {
+          "type": "accordion",
+          "settings": {
+            "title": "Materials & Construction"
+          }
+        },
+        "a_2": {
+          "type": "accordion",
+          "settings": {
+            "title": "Shipping & Lead Time"
+          }
+        },
+        "a_3": {
+          "type": "accordion",
+          "settings": {
+            "title": "Warranty & Care"
+          }
+        }
+      },
+      "block_order": ["a_1", "a_2", "a_3"]
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "blocks": {
+        "q_1": {
+          "type": "quote",
+          "settings": {
+            "quote": "Tailored marine upholstery and solid hardwood built to anchor luxury outdoor living spaces.",
+            "author": "VERIFIED ARCHITECTURAL CLIENT"
+          }
+        }
+      },
+      "block_order": ["q_1"]
+    },
+    "related": {
+      "type": "featured-collection",
+      "settings": {
+        "heading": "You may also like",
+        "subtext": "Companion silhouettes finished in matching hardwood and coastal fabrics.",
+        "products_limit": 3,
+        "view_all_label": "VIEW ALL"
+      },
+      "blocks": {
+        "t_1": {
+          "type": "collection_tab",
+          "settings": {
+            "tab_label": "Recommended"
+          }
+        }
+      },
+      "block_order": ["t_1"]
+    }
+  },
+  "order": ["main", "testimonials", "related"]
+}

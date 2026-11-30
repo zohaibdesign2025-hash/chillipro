@@ -1,0 +1,30 @@
+{
+  "general": {
+    "search": {
+      "placeholder": "Search",
+      "explore_collections": "Explore Collections"
+    }
+  },
+  "cart": {
+    "title": "Your cart",
+    "view_cart": "View Cart",
+    "empty": "Your cart is currently empty.",
+    "remove": "Remove",
+    "checkout": "Checkout",
+    "shipping_note": "Shipping calculated at checkout",
+    "often_paired": "Often paired with"
+  },
+  "products": {
+    "add_to_cart": "Add to cart",
+    "sold_out": "Sold out",
+    "request_sample": "Request a sample",
+    "view_dimensions": "View Dimensions"
+  },
+  "collections": {
+    "filter": "Filter",
+    "apply_filters": "Apply Filters",
+    "clear": "Clear",
+    "view": "View",
+    "empty": "No products matched these filters."
+  }
+}

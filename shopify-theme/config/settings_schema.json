@@ -1,0 +1,137 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Kora Luxury Living",
+    "theme_version": "1.0.0",
+    "theme_author": "Kora Studio",
+    "theme_documentation_url": "https://help.shopify.com",
+    "theme_support_url": "https://help.shopify.com"
+  },
+  {
+    "name": "Brand Identity",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Client Branding (Swap per store)"
+      },
+      {
+        "type": "text",
+        "id": "brand_name",
+        "label": "Store Brand Wordmark",
+        "default": "kora"
+      },
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Logo Image (optional — leaves wordmark if blank)"
+      },
+      {
+        "type": "range",
+        "id": "logo_width",
+        "label": "Logo Width (px)",
+        "min": 60,
+        "max": 200,
+        "step": 4,
+        "default": 88
+      },
+      {
+        "type": "text",
+        "id": "support_email",
+        "label": "Customer Service Email",
+        "default": "hello@yourbrand.com"
+      },
+      {
+        "type": "text",
+        "id": "support_phone",
+        "label": "Customer Service Phone",
+        "default": "1888 795 2710"
+      },
+      {
+        "type": "text",
+        "id": "social_handle",
+        "label": "Instagram Handle",
+        "default": "@yourbrand.living"
+      }
+    ]
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      {
+        "type": "color",
+        "id": "color_canvas",
+        "label": "Primary Canvas Background",
+        "default": "#FBF7EF"
+      },
+      {
+        "type": "color",
+        "id": "color_sand",
+        "label": "Sand Card & Band Surface",
+        "default": "#F3F0EA"
+      },
+      {
+        "type": "color",
+        "id": "color_sand_deep",
+        "label": "Deep Sand Surface",
+        "default": "#EFEBE5"
+      },
+      {
+        "type": "color",
+        "id": "color_border",
+        "label": "Hairline Border Stone",
+        "default": "#D7D4CF"
+      },
+      {
+        "type": "color",
+        "id": "color_ink",
+        "label": "Primary Charcoal Ink",
+        "default": "#262525"
+      },
+      {
+        "type": "color",
+        "id": "color_muted",
+        "label": "Secondary Olive Muted Text",
+        "default": "#5C5951"
+      }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      {
+        "type": "font_picker",
+        "id": "type_heading",
+        "label": "Display / Heading Font",
+        "default": "dm_sans_n4"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_body",
+        "label": "Body Font",
+        "default": "dm_sans_n4"
+      }
+    ]
+  },
+  {
+    "name": "Cart & Badges",
+    "settings": [
+      {
+        "type": "text",
+        "id": "delivery_lead_time",
+        "label": "Delivery Promise Copy",
+        "default": "Delivered within 2-3 weeks"
+      },
+      {
+        "type": "text",
+        "id": "guarantee_copy",
+        "label": "Warranty / Return Copy",
+        "default": "Return within 30 days for a full refund"
+      },
+      {
+        "type": "collection",
+        "id": "cart_upsell_collection",
+        "label": "Cart Drawer 'Often paired with' Collection"
+      }
+    ]
+  }
+]

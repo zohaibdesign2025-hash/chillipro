@@ -1,0 +1,95 @@
+<section style="padding:120px 0 96px;background:var(--color-canvas, #FBF7EF);">
+  <div class="kora-container" style="max-width:1120px;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:24px;border-bottom:1px solid var(--color-border);margin-bottom:32px;">
+      <div>
+        <p style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-muted);margin:0 0 8px;">SHOPPING BAG</p>
+        <h1 style="font-size:36px;font-weight:400;margin:0;">Your Cart ({{ cart.item_count }})</h1>
+      </div>
+      <a href="{{ routes.all_products_collection_url }}" style="font-size:12px;text-decoration:underline;color:var(--color-muted);">
+        Continue shopping
+      </a>
+    </div>
+
+    {% if cart.item_count == 0 %}
+      <div style="padding:64px 0;text-align:center;">
+        <p style="font-size:16px;color:var(--color-muted);margin:0 0 24px;">Your shopping cart is currently empty.</p>
+        <a href="{{ routes.all_products_collection_url }}" class="kora-pill-dark">EXPLORE COLLECTION</a>
+      </div>
+    {% else %}
+      <form action="{{ routes.cart_url }}" method="post">
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:48px;align-items:start;">
+          <div>
+            {% for item in cart.items %}
+              <div style="display:flex;gap:20px;padding:24px 0;border-bottom:1px solid var(--color-border);">
+                <a href="{{ item.url }}" style="width:110px;height:110px;background:var(--color-sand);flex-shrink:0;padding:10px;display:flex;align-items:center;justify-content:center;">
+                  {% if item.image %}
+                    <img src="{{ item.image | image_url: width: 320 }}" alt="{{ item.product.title | escape }}" style="width:100%;height:100%;object-fit:contain;">
+                  {% endif %}
+                </a>
+
+                <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;">
+                  <div style="display:flex;justify-content:space-between;gap:12px;">
+                    <div>
+                      <a href="{{ item.url }}" style="font-size:16px;font-weight:400;">{{ item.product.title }}</a>
+                      {% unless item.product.has_only_default_variant %}
+                        <p style="margin:4px 0 0;font-size:12px;color:var(--color-muted);">{{ item.variant.title }}</p>
+                      {% endunless %}
+                    </div>
+                    <div class="tabular-nums" style="font-size:15px;">{{ item.final_line_price | money_without_trailing_zeros }}</div>
+                  </div>
+
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding-top:16px;">
+                    <div style="display:inline-flex;align-items:center;border:1px solid var(--color-border);">
+                      <a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity={{ item.quantity | minus: 1 }}" style="padding:6px 12px;font-size:13px;">&minus;</a>
+                      <span class="tabular-nums" style="padding:6px 12px;font-size:13px;">{{ item.quantity }}</span>
+                      <a href="{{ routes.cart_change_url }}?line={{ forloop.index }}&quantity={{ item.quantity | plus: 1 }}" style="padding:6px 12px;font-size:13px;">+</a>
+                    </div>
+                    <a href="{{ item.url_to_remove }}" style="font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-muted);text-decoration:underline;">
+                      REMOVE
+                    </a>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+          <!-- Order Summary Panel -->
+          <div style="background:var(--color-sand);padding:28px;">
+            <p style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-muted);margin:0 0 18px;">ORDER SUMMARY</p>
+
+            <label for="CartNote" style="display:block;font-size:12px;color:var(--color-muted);margin-bottom:8px;">
+              Delivery or architectural access notes
+            </label>
+            <textarea
+              id="CartNote"
+              name="note"
+              rows="3"
+              placeholder="Gate code, courtyard instructions..."
+              style="width:100%;padding:10px;border:1px solid var(--color-border);background:var(--color-canvas);font-size:13px;margin-bottom:20px;"
+            >{{ cart.note }}</textarea>
+
+            <div style="display:flex;justify-content:space-between;padding:14px 0;border-top:1px solid var(--color-border);font-size:16px;">
+              <span>Subtotal</span>
+              <span class="tabular-nums">{{ cart.total_price | money_without_trailing_zeros }}</span>
+            </div>
+
+            <p style="font-size:11px;color:var(--color-muted);margin:0 0 20px;">
+              Taxes and freight delivery options calculated at checkout.
+            </p>
+
+            <button type="submit" name="checkout" class="kora-pill-dark" style="width:100%;">
+              PROCEED TO CHECKOUT
+            </button>
+          </div>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Cart Main",
+  "settings": []
+}
+{% endschema %}

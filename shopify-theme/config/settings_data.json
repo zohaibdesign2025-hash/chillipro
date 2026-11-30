@@ -1,0 +1,19 @@
+{
+  "current": {
+    "brand_name": "kora",
+    "logo_width": 88,
+    "support_email": "hello@koraliving.com",
+    "support_phone": "1888 795 2710",
+    "social_handle": "@kora.living",
+    "color_canvas": "#FBF7EF",
+    "color_sand": "#F3F0EA",
+    "color_sand_deep": "#EFEBE5",
+    "color_border": "#D7D4CF",
+    "color_ink": "#262525",
+    "color_muted": "#5C5951",
+    "type_heading": "dm_sans_n4",
+    "type_body": "dm_sans_n4",
+    "delivery_lead_time": "Delivered within 2-3 weeks",
+    "guarantee_copy": "Return within 30 days for a full refund"
+  }
+}

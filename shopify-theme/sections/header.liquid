@@ -1,0 +1,284 @@
+{% assign is_home = false %}
+{% if template.name == 'index' %}
+  {% assign is_home = true %}
+{% endif %}
+
+<div class="kora-header-wrap">
+  {% if section.settings.show_announcement %}
+    <div class="kora-announcement" id="kora-announcement">
+      <span>{{ section.settings.announcement_text }}</span>
+    </div>
+  {% endif %}
+
+  <header
+    class="kora-navbar {% if is_home %}is-transparent{% else %}is-solid{% endif %}"
+    data-kora-navbar
+    data-transparent="{% if is_home %}true{% else %}false{% endif %}"
+  >
+    <div class="kora-container kora-navbar-inner">
+      <div class="kora-nav-left">
+        <a href="{{ routes.root_url }}" class="kora-brand">
+          {% if settings.logo != blank %}
+            <img
+              src="{{ settings.logo | image_url: width: 320 }}"
+              alt="{{ settings.brand_name | default: shop.name | escape }}"
+              style="width:{{ settings.logo_width }}px;height:auto;display:block;"
+            >
+          {% else %}
+            {{ settings.brand_name | default: shop.name }}
+          {% endif %}
+        </a>
+
+        <nav class="kora-nav-links" aria-label="Primary">
+          <button type="button" data-kora-shop-trigger style="background:none;border:0;color:inherit;cursor:pointer;font-size:13px;">
+            Shop
+          </button>
+          <a href="{{ section.settings.about_url | default: '/#our-story' }}">About</a>
+          <a href="{{ section.settings.materials_url | default: '/collections/all' }}">Material Library</a>
+        </nav>
+      </div>
+
+      <div class="kora-nav-right">
+        {% if localization.available_countries.size > 1 %}
+          {% form 'localization', id: 'HeaderCountryForm' %}
+            <select
+              name="country_code"
+              onchange="this.form.submit()"
+              aria-label="Currency"
+              style="background:transparent;border:0;color:inherit;font-size:12px;cursor:pointer;"
+            >
+              {% for country in localization.available_countries %}
+                <option value="{{ country.iso_code }}" {% if country.iso_code == localization.country.iso_code %}selected{% endif %} style="color:#000000;background:#FBF7EF;">
+                  {{ country.name }}: {{ country.currency.iso_code }}
+                </option>
+              {% endfor %}
+            </select>
+          {% endform %}
+        {% endif %}
+
+        {% if section.settings.trade_url != blank %}
+          <a href="{{ section.settings.trade_url }}">Trade</a>
+        {% endif %}
+
+        <button type="button" class="kora-icon-btn" data-open-drawer="kora-search-drawer" aria-label="Search">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
+          </svg>
+        </button>
+
+        {% if shop.customer_accounts_enabled %}
+          <a href="{{ routes.account_url }}" class="kora-icon-btn" aria-label="Account">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
+            </svg>
+          </a>
+        {% endif %}
+
+        <button type="button" class="kora-icon-btn" data-open-drawer="kora-cart-drawer" aria-label="Cart">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" />
+          </svg>
+          <span data-cart-count style="font-size:11px;font-weight:500;">
+            {% if cart.item_count > 0 %}({{ cart.item_count }}){% endif %}
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Megamenu -->
+    <div class="kora-megamenu" data-kora-megamenu>
+      <div class="kora-container" style="display:grid;grid-template-columns:5fr 7fr;gap:32px;align-items:start;">
+        <div>
+          <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:14px;">
+            {% for link in linklists[section.settings.menu].links %}
+              <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+            {% else %}
+              <li><a href="{{ routes.all_products_collection_url }}">Shop all</a></li>
+            {% endfor %}
+          </ul>
+          <div style="margin-top:20px;font-size:14px;">
+            <a href="{{ routes.all_products_collection_url }}">Shop all</a>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <a href="{{ section.settings.feature_1_url | default: routes.all_products_collection_url }}" style="display:block;">
+            <div style="aspect-ratio:4/4.6;background:var(--color-sand);overflow:hidden;">
+              {% if section.settings.feature_1_image != blank %}
+                <img src="{{ section.settings.feature_1_image | image_url: width: 900 }}" alt="{{ section.settings.feature_1_label }}" style="width:100%;height:100%;object-fit:cover;">
+              {% else %}
+                {{ 'collection-1' | placeholder_svg_tag }}
+              {% endif %}
+            </div>
+            <p style="margin-top:10px;font-size:12px;">{{ section.settings.feature_1_label | default: 'Lounge chairs' }}</p>
+          </a>
+
+          <a href="{{ section.settings.feature_2_url | default: '/#our-story' }}" style="display:block;">
+            <div style="aspect-ratio:4/4.6;background:var(--color-sand-deep);overflow:hidden;">
+              {% if section.settings.feature_2_image != blank %}
+                <img src="{{ section.settings.feature_2_image | image_url: width: 900 }}" alt="{{ section.settings.feature_2_label }}" style="width:100%;height:100%;object-fit:cover;filter:grayscale(1);">
+              {% else %}
+                {{ 'collection-2' | placeholder_svg_tag }}
+              {% endif %}
+            </div>
+            <p style="margin-top:10px;font-size:12px;">{{ section.settings.feature_2_label | default: 'About us' }}</p>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+</div>
+
+<!-- Fixed Bottom Mobile Menu (Always visible on mobile viewports) -->
+<nav class="kora-mobile-bottom-nav" aria-label="Mobile bottom navigation">
+  <a href="{{ routes.root_url }}" class="kora-mobile-bottom-item {% if template.name == 'index' %}is-active{% endif %}">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+      <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />
+    </svg>
+    <span>Home</span>
+  </a>
+
+  <button type="button" class="kora-mobile-bottom-item {% if template.name == 'collection' %}is-active{% endif %}" data-open-drawer="kora-mobile-shop-drawer">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+      <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" />
+    </svg>
+    <span>Shop</span>
+  </button>
+
+  <button type="button" class="kora-mobile-bottom-item" data-open-drawer="kora-search-drawer">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+      <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
+    </svg>
+    <span>Search</span>
+  </button>
+
+  <a href="{{ routes.account_url }}" class="kora-mobile-bottom-item">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
+    </svg>
+    <span>Account</span>
+  </a>
+
+  <button type="button" class="kora-mobile-bottom-item {% if template.name == 'cart' %}is-active{% endif %}" data-open-drawer="kora-cart-drawer">
+    <span style="position:relative;display:inline-flex;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" />
+      </svg>
+      <span data-cart-count style="position:absolute;top:-5px;right:-10px;font-size:9px;font-weight:600;">
+        {% if cart.item_count > 0 %}({{ cart.item_count }}){% endif %}
+      </span>
+    </span>
+    <span>Bag</span>
+  </button>
+</nav>
+
+<!-- Mobile Shop Categories Sheet -->
+<div class="kora-drawer-backdrop" id="kora-mobile-shop-drawer" aria-hidden="true">
+  <div class="kora-drawer-panel" role="dialog" aria-label="Shop Collections" style="max-width:420px;">
+    <div style="padding:20px 24px;border-bottom:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-muted);">Explore Collections</span>
+      <button type="button" data-close-drawer style="background:none;border:0;font-size:20px;cursor:pointer;" aria-label="Close">&times;</button>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:12px 24px 80px;">
+      {% for link in linklists[section.settings.menu].links %}
+        <a href="{{ link.url }}" style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--color-border);font-size:15px;">
+          <span>{{ link.title }}</span>
+          <span>&rarr;</span>
+        </a>
+      {% endfor %}
+      <a href="{{ routes.all_products_collection_url }}" style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--color-border);font-size:15px;font-weight:500;">
+        <span>Shop all pieces</span>
+        <span>&rarr;</span>
+      </a>
+      {% if section.settings.materials_url != blank %}
+        <a href="{{ section.settings.materials_url }}" style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--color-border);font-size:14px;color:var(--color-muted);">
+          <span>Material Library</span>
+          <span>&rarr;</span>
+        </a>
+      {% endif %}
+      {% if section.settings.trade_url != blank %}
+        <a href="{{ section.settings.trade_url }}" style="display:flex;justify-content:space-between;padding:14px 0;font-size:14px;color:var(--color-muted);">
+          <span>Trade Program</span>
+          <span>&rarr;</span>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_announcement",
+      "label": "Show announcement bar",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "announcement_text",
+      "label": "Announcement copy",
+      "default": "Delivery within 2-3 weeks of ordering"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Shop Megamenu Links",
+      "default": "main-menu"
+    },
+    {
+      "type": "url",
+      "id": "about_url",
+      "label": "About Link"
+    },
+    {
+      "type": "url",
+      "id": "materials_url",
+      "label": "Material Library Link"
+    },
+    {
+      "type": "url",
+      "id": "trade_url",
+      "label": "Trade Program Link"
+    },
+    {
+      "type": "header",
+      "content": "Megamenu Editorial Cards"
+    },
+    {
+      "type": "image_picker",
+      "id": "feature_1_image",
+      "label": "Feature Card 1 Image"
+    },
+    {
+      "type": "text",
+      "id": "feature_1_label",
+      "label": "Feature Card 1 Label",
+      "default": "Lounge chairs"
+    },
+    {
+      "type": "url",
+      "id": "feature_1_url",
+      "label": "Feature Card 1 Link"
+    },
+    {
+      "type": "image_picker",
+      "id": "feature_2_image",
+      "label": "Feature Card 2 Image"
+    },
+    {
+      "type": "text",
+      "id": "feature_2_label",
+      "label": "Feature Card 2 Label",
+      "default": "About kora"
+    },
+    {
+      "type": "url",
+      "id": "feature_2_url",
+      "label": "Feature Card 2 Link"
+    }
+  ]
+}
+{% endschema %}

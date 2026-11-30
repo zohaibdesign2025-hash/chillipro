@@ -1,0 +1,37 @@
+<section style="padding:128px 0 96px;background:var(--color-canvas, #FBF7EF);">
+  <div class="kora-container">
+    <h1 style="font-size:clamp(30px, 3.6vw, 44px);font-weight:400;margin:0 0 24px;">Search</h1>
+
+    <form action="{{ routes.search_url }}" method="get" style="display:flex;gap:12px;border-bottom:1px solid var(--color-ink);padding-bottom:10px;margin-bottom:44px;max-width:640px;">
+      <input
+        type="search"
+        name="q"
+        value="{{ search.terms | escape }}"
+        placeholder="Search outdoor daybeds, bean bags, fabrics..."
+        style="flex:1;background:transparent;border:0;font-size:18px;outline:none;"
+      >
+      <button type="submit" class="kora-pill-dark" style="padding:10px 22px;">SEARCH</button>
+    </form>
+
+    {% if search.performed %}
+      {% if search.results_count == 0 %}
+        <p style="font-size:15px;color:var(--color-muted);">No results found for "{{ search.terms | escape }}".</p>
+      {% else %}
+        <div class="kora-card-grid">
+          {% for item in search.results %}
+            {% if item.object_type == 'product' %}
+              {% render 'product-card', product: item %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Search Main",
+  "settings": []
+}
+{% endschema %}

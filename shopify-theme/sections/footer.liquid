@@ -1,0 +1,108 @@
+<footer style="background:var(--color-sand);color:#000000;padding:80px 0 32px;">
+  <div class="kora-container">
+    <!-- Newsletter -->
+    <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));padding-bottom:64px;">
+      <div style="grid-column:3 / span 10;">
+        <p style="font-size:10px;text-transform:uppercase;letter-spacing:0.07em;color:var(--color-muted);margin:0 0 20px;">
+          {{ settings.brand_name | default: shop.name | upcase }} NEWS AND UPDATES
+        </p>
+
+        {% form 'customer' %}
+          {% if form.posted_successfully? %}
+            <p style="padding:16px 0;border-bottom:1px solid var(--color-border);font-size:18px;">
+              Thanks for subscribing.
+            </p>
+          {% else %}
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--color-border);padding-bottom:16px;">
+              <input
+                type="email"
+                name="contact[email]"
+                required
+                placeholder="Your email*"
+                style="width:100%;background:transparent;border:0;outline:0;font-size:36px;letter-spacing:-0.02em;color:var(--color-ink);"
+              >
+              <button type="submit" class="kora-pill-outline">SUBSCRIBE &rsaquo;</button>
+            </div>
+          {% endif %}
+        {% endform %}
+      </div>
+    </div>
+
+    <!-- Middle Info & Sitemap -->
+    <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:40px;padding:32px 0 80px;">
+      <div style="grid-column:3 / span 5;">
+        <div style="padding-bottom:24px;border-bottom:1px solid var(--color-border);">
+          <div style="font-size:14px;">Customer Service</div>
+          <div style="font-size:11px;color:var(--color-muted);margin-top:4px;">{{ settings.support_email }}</div>
+          <div style="font-size:11px;color:var(--color-muted);">{{ settings.support_phone }}</div>
+        </div>
+        <div style="padding:24px 0;border-bottom:1px solid var(--color-border);">
+          <div style="font-size:14px;">Made to Order. Delivered Promptly.</div>
+          <div style="font-size:11px;color:var(--color-muted);margin-top:4px;">{{ settings.delivery_lead_time }}</div>
+        </div>
+        <div style="padding-top:24px;">
+          <div style="font-size:14px;">Satisfaction Guarantee</div>
+          <div style="font-size:11px;color:var(--color-muted);margin-top:4px;">{{ settings.guarantee_copy }}</div>
+        </div>
+      </div>
+
+      <div style="grid-column:9 / span 4;display:grid;grid-template-columns:1fr 1fr;gap:32px;">
+        <div>
+          <p style="font-size:10px;text-transform:uppercase;letter-spacing:0.07em;color:var(--color-muted);margin:0 0 12px;">
+            LEARN MORE
+          </p>
+          <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;font-size:12px;">
+            {% for link in linklists[section.settings.learn_more_menu].links %}
+              <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+            {% else %}
+              <li><a href="/#our-story">About us</a></li>
+              <li><a href="{{ routes.all_products_collection_url }}">Shop all</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div>
+          <p style="font-size:10px;text-transform:uppercase;letter-spacing:0.07em;color:var(--color-muted);margin:0 0 12px;">
+            SUPPORT
+          </p>
+          <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;font-size:12px;">
+            {% for link in linklists[section.settings.support_menu].links %}
+              <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+            {% else %}
+              <li><a href="{{ routes.cart_url }}">Your cart</a></li>
+              <li><a href="{{ routes.account_url }}">Account login</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding-top:24px;border-top:1px solid var(--color-border);display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;font-size:11px;color:var(--color-muted);">
+      <span>&copy; {{ 'now' | date: '%Y' }}, {{ settings.brand_name | default: shop.name }}. All rights reserved.</span>
+      <div style="display:flex;gap:24px;">
+        <a href="/policies/privacy-policy">Privacy Policy</a>
+        <a href="/policies/terms-of-service">Terms &amp; Conditions</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "learn_more_menu",
+      "label": "Learn More Menu",
+      "default": "footer"
+    },
+    {
+      "type": "link_list",
+      "id": "support_menu",
+      "label": "Support Menu",
+      "default": "footer"
+    }
+  ]
+}
+{% endschema %}

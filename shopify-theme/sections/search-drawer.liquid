@@ -1,0 +1,53 @@
+<div id="kora-search-drawer" class="kora-drawer-backdrop" aria-hidden="true">
+  <div class="kora-search-panel">
+    <div class="kora-container">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--color-border);">
+        <input
+          type="search"
+          data-kora-search-input
+          placeholder="{{ 'general.search.placeholder' | t }}"
+          aria-label="Search store"
+          style="width:100%;background:transparent;border:0;outline:0;font-size:42px;letter-spacing:-0.025em;color:var(--color-ink);"
+        >
+        <button type="button" data-close-drawer style="background:none;border:0;cursor:pointer;font-size:22px;color:var(--color-muted);" aria-label="Close search">
+          ✕
+        </button>
+      </div>
+
+      <div style="padding-top:32px;display:grid;grid-template-columns:5fr 7fr;gap:32px;align-items:start;">
+        <div>
+          <p style="font-size:10px;text-transform:uppercase;letter-spacing:0.07em;color:var(--color-muted);margin:0 0 16px;">
+            {{ 'general.search.explore_collections' | t }}
+          </p>
+          <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:14px;">
+            {% for col in collections limit: 5 %}
+              <li><a href="{{ col.url }}">{{ col.title }}</a></li>
+            {% else %}
+              <li><a href="{{ routes.all_products_collection_url }}">All collections</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div>
+          <div data-kora-search-default style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            {% for col in collections limit: 2 %}
+              <a href="{{ col.url }}" style="aspect-ratio:4/4.6;background:var(--color-sand);overflow:hidden;display:block;">
+                {% if col.image %}
+                  <img src="{{ col.image | image_url: width: 800 }}" alt="{{ col.title }}" style="width:100%;height:100%;object-fit:cover;">
+                {% endif %}
+              </a>
+            {% endfor %}
+          </div>
+          <div data-kora-search-results></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Search Drawer",
+  "settings": []
+}
+{% endschema %}

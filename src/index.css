@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #ffffff;
+  --bg-sand: #ffffff;
+  --bg-sand-deep: #f7f7f7;
+  --border-stone: #e5e5e5;
+  --ink-primary: #000000;
+  --ink-charcoal: #262525;
+  --ink-olive: #5c5951;
+  --ink-muted: #848484;
+  --accent-bg: #000000;
+  --accent-ink: #ffffff;
+  --brand-yellow: #f7e500;
+  --announcement-height: 30px;
+  --nav-main-height: 56px;
+}
+
+.theme-ac {
+  --bg-canvas: #ffffff;
+  --bg-sand: #ffffff;
+  --bg-sand-deep: #f7f7f7;
+  --border-stone: #e2e2e2;
+  --ink-primary: #000000;
+  --ink-charcoal: #111111;
+  --ink-olive: #525252;
+  --ink-muted: #767676;
+  --accent-bg: #f7e500;
+  --accent-ink: #000000;
+}
+
+.theme-kaleido {
+  --bg-canvas: #ffffff;
+  --bg-sand: #ffffff;
+  --bg-sand-deep: #f7f7f7;
+  --border-stone: #e3ded5;
+  --ink-primary: #1c1b19;
+  --ink-charcoal: #2a2825;
+  --ink-olive: #6b655e;
+  --ink-muted: #938c84;
+  --accent-bg: #1c1b19;
+  --accent-ink: #ffffff;
+}
+
+.theme-vance {
+  --bg-canvas: #ffffff;
+  --bg-sand: #ffffff;
+  --bg-sand-deep: #ffffff;
+  --border-stone: #e5e5e5;
+  --ink-primary: #111111;
+  --ink-charcoal: #1a1a1a;
+  --ink-olive: #555555;
+  --ink-muted: #767676;
+  --accent-bg: #d7191f;
+  --accent-ink: #ffffff;
+}
+
+.font-serif-editorial {
+  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+}
+
+.font-condensed-display {
+  font-family: "Plus Jakarta Sans", "DM Sans", sans-serif;
+}
+
+.font-hero-display {
+  font-family: "Plus Jakarta Sans", "DM Sans", sans-serif;
+}
+
+.font-stats-num {
+  font-family: "Plus Jakarta Sans", "DM Sans", sans-serif;
+}
+
+.font-script-chilli {
+  font-family: "Caveat", cursive;
+}
+
+.font-arabic {
+  font-family: "Cairo", "DM Sans", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: "DM Sans", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-weight: 400;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbars for horizontal galleries */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

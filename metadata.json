@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix kora — Outdoor Lounge Furniture for Refined Relaxation",
+  "description": "Luxury outdoor furniture and architectural bean bags designed for refined relaxation. Handcrafted for enduring comfort and style.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
