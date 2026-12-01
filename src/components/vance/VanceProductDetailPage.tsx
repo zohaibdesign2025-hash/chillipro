@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Heart,
+  ArrowRight,
+  ArrowLeft,
   ChevronRight,
-  ChevronLeft,
   ChevronDown,
   ShoppingBag,
   Zap,
@@ -80,6 +82,9 @@ export const VanceProductDetailPage: React.FC<VanceProductDetailPageProps> = ({
   const [recTab, setRecTab] = useState<'like' | 'recent'>('like');
   const [recOffset, setRecOffset] = useState(0);
   const [mobileSlide, setMobileSlide] = useState(0);
+  const [mobileSlideDir, setMobileSlideDir] = useState(1);
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
 
   useEffect(() => {
     const nextIntensity: VanceIntensity =
@@ -215,31 +220,108 @@ export const VanceProductDetailPage: React.FC<VanceProductDetailPageProps> = ({
             })}
           </div>
 
-          <div className="lg:hidden relative bg-[#F5F5F5] aspect-[3/4] overflow-hidden">
-            {(() => {
-              const activeImg = gallery[mobileSlide % gallery.length];
-              const imgProps = getVanceProductImageProps(product.id, activeImg);
-              return (
-                <img
-                  src={activeImg}
-                  alt={product.name}
-                  style={imgProps.style}
-                  className={`w-full h-full ${imgProps.className}`}
-                />
-              );
-            })()}
-            <div className="absolute bottom-3 left-0 right-0 flex items-center justify-center gap-1.5">
-              {gallery.map((_, idx) => (
-                <button
-                  key={idx}
+          <div
+            className="lg:hidden relative bg-[#F5F5F5] aspect-[3/4] overflow-hidden"
+            onTouchStart={(e) => {
+              touchStartX.current = e.touches[0].clientX;
+              touchStartY.current = e.touches[0].clientY;
+            }}
+            onTouchEnd={(e) => {
+              if (touchStartX.current === null || touchStartY.current === null || gallery.length <= 1) return;
+              const dx = e.changedTouches[0].clientX - touchStartX.current;
+              const dy = e.changedTouches[0].clientY - touchStartY.current;
+              touchStartX.current = null;
+              touchStartY.current = null;
+              if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+                if (dx < 0) {
+                  setMobileSlideDir(1);
+                  setMobileSlide((prev) => (prev + 1) % gallery.length);
+                } else {
+                  setMobileSlideDir(-1);
+                  setMobileSlide((prev) => (prev - 1 + gallery.length) % gallery.length);
+                }
+              }
+            }}
+          >
+            <AnimatePresence mode="wait" custom={mobileSlideDir} initial={false}>
+              {(() => {
+                const activeIdx = mobileSlide % gallery.length;
+                const activeImg = gallery[activeIdx];
+                const imgProps = getVanceProductImageProps(product.id, activeImg);
+                return (
+                  <motion.div
+                    key={`${product.id}-mobile-${activeIdx}`}
+                    initial={{ opacity: 0, x: mobileSlideDir * 36, scale: 1.03 }}
+                    animate={{ opacity: 1, x: 0, scale: 1 }}
+                    exit={{ opacity: 0, x: mobileSlideDir * -36, scale: 0.98 }}
+                    transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                    className="w-full h-full"
+                  >
+                    <img
+                      src={activeImg}
+                      alt={product.name}
+                      style={imgProps.style}
+                      className={`w-full h-full ${imgProps.className}`}
+                    />
+                  </motion.div>
+                );
+              })()}
+            </AnimatePresence>
+
+            {gallery.length > 1 && (
+              <>
+                <motion.button
                   type="button"
-                  aria-label={`View angle ${idx + 1}`}
-                  onClick={() => setMobileSlide(idx)}
-                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                    mobileSlide === idx ? 'w-5 bg-[#111111]' : 'w-1.5 bg-black/25'
-                  }`}
-                />
-              ))}
+                  aria-label="Previous product image"
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => {
+                    setMobileSlideDir(-1);
+                    setMobileSlide((prev) => (prev - 1 + gallery.length) % gallery.length);
+                  }}
+                  className="absolute start-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/85 backdrop-blur-sm border border-black/10 text-[#141010] shadow-sm flex items-center justify-center cursor-pointer"
+                >
+                  <ArrowLeft className={`w-3.5 h-3.5 stroke-[1.75] ${isAr ? 'rotate-180' : ''}`} />
+                </motion.button>
+                <motion.button
+                  type="button"
+                  aria-label="Next product image"
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => {
+                    setMobileSlideDir(1);
+                    setMobileSlide((prev) => (prev + 1) % gallery.length);
+                  }}
+                  className="absolute end-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/85 backdrop-blur-sm border border-black/10 text-[#141010] shadow-sm flex items-center justify-center cursor-pointer"
+                >
+                  <ArrowRight className={`w-3.5 h-3.5 stroke-[1.75] ${isAr ? 'rotate-180' : ''}`} />
+                </motion.button>
+              </>
+            )}
+
+            <div className="absolute bottom-3 left-0 right-0 flex items-center justify-center gap-1.5">
+              {gallery.map((_, idx) => {
+                const isActive = (mobileSlide % gallery.length) === idx;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    aria-label={`View angle ${idx + 1}`}
+                    onClick={() => {
+                      setMobileSlideDir(idx >= mobileSlide ? 1 : -1);
+                      setMobileSlide(idx);
+                    }}
+                    className="relative py-1 px-0.5 cursor-pointer"
+                  >
+                    <span className="block w-4 h-1 rounded-full bg-black/20" />
+                    {isActive && (
+                      <motion.span
+                        layoutId="pdp-mobile-gallery-pill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="absolute inset-x-0.5 top-1 h-1 rounded-full bg-[#D7191F]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -479,59 +561,75 @@ export const VanceProductDetailPage: React.FC<VanceProductDetailPageProps> = ({
                 </button>
               </div>
 
-              <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-1.5">
-                {visibleRecs.map((item) => {
-                  const recImgProps = getVanceProductImageProps(item.id, item.image);
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() =>
-                        onSelectProduct(
-                          item,
-                          VANCE_PRODUCT_META[item.id]?.intensity || 'Hot'
-                        )
-                      }
-                      className="text-left group cursor-pointer"
-                    >
-                      <div className="aspect-[3/4] bg-[#F5F5F5] overflow-hidden">
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          style={recImgProps.style}
-                          className={`w-full h-full transition-transform duration-300 ${recImgProps.className}`}
-                        />
-                      </div>
-                      <p className="mt-1.5 text-[11px] font-semibold text-[#111111] truncate">
-                        {item.name}
-                      </p>
-                      <p className="text-[12px] font-bold text-[#D7191F] tabular-nums">
-                        {formatPrice(item.priceUsd, currency, false)}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={`${recTab}-${recOffset}`}
+                  initial={{ opacity: 0, x: 18 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -18 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-1.5"
+                >
+                  {visibleRecs.map((item, idx) => {
+                    const recImgProps = getVanceProductImageProps(item.id, item.image);
+                    return (
+                      <motion.button
+                        key={item.id}
+                        type="button"
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.28, delay: idx * 0.04 }}
+                        onClick={() =>
+                          onSelectProduct(
+                            item,
+                            VANCE_PRODUCT_META[item.id]?.intensity || 'Hot'
+                          )
+                        }
+                        className="text-left group cursor-pointer"
+                      >
+                        <div className="aspect-[3/4] bg-[#F5F5F5] overflow-hidden">
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            style={recImgProps.style}
+                            className={`w-full h-full transition-transform duration-300 group-hover:scale-105 ${recImgProps.className}`}
+                          />
+                        </div>
+                        <p className="mt-1.5 text-[11px] font-semibold text-[#111111] truncate">
+                          {item.name}
+                        </p>
+                        <p className="text-[12px] font-bold text-[#D7191F] tabular-nums">
+                          {formatPrice(item.priceUsd, currency, false)}
+                        </p>
+                      </motion.button>
+                    );
+                  })}
+                </motion.div>
+              </AnimatePresence>
 
-              <div className="mt-3 flex items-center justify-end gap-4">
-                <button
+              <div className="mt-3.5 flex items-center justify-end gap-2">
+                <motion.button
                   type="button"
                   aria-label="Previous recommendations"
+                  whileHover={recOffset > 0 ? { scale: 1.07 } : undefined}
+                  whileTap={recOffset > 0 ? { scale: 0.92 } : undefined}
                   disabled={recOffset === 0}
                   onClick={() => setRecOffset((prev) => Math.max(0, prev - 1))}
-                  className="p-0.5 text-[#111111] disabled:text-[#CCCCCC] cursor-pointer disabled:cursor-default"
+                  className="w-8 h-8 rounded-full border border-[#E5E5E5] bg-white text-[#111111] hover:bg-[#111111] hover:text-white hover:border-[#111111] disabled:opacity-35 disabled:hover:bg-white disabled:hover:text-[#111111] disabled:hover:border-[#E5E5E5] flex items-center justify-center transition-colors cursor-pointer disabled:cursor-default"
                 >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                </button>
-                <button
+                  <ArrowLeft className={`w-3.5 h-3.5 stroke-[1.75] ${isAr ? 'rotate-180' : ''}`} />
+                </motion.button>
+                <motion.button
                   type="button"
                   aria-label="Next recommendations"
+                  whileHover={recOffset < maxOffset ? { scale: 1.07 } : undefined}
+                  whileTap={recOffset < maxOffset ? { scale: 0.92 } : undefined}
                   disabled={recOffset >= maxOffset}
                   onClick={() => setRecOffset((prev) => Math.min(maxOffset, prev + 1))}
-                  className="p-0.5 text-[#111111] disabled:text-[#CCCCCC] cursor-pointer disabled:cursor-default"
+                  className="w-8 h-8 rounded-full border border-[#E5E5E5] bg-white text-[#111111] hover:bg-[#111111] hover:text-white hover:border-[#111111] disabled:opacity-35 disabled:hover:bg-white disabled:hover:text-[#111111] disabled:hover:border-[#E5E5E5] flex items-center justify-center transition-colors cursor-pointer disabled:cursor-default"
                 >
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
+                  <ArrowRight className={`w-3.5 h-3.5 stroke-[1.75] ${isAr ? 'rotate-180' : ''}`} />
+                </motion.button>
               </div>
             </div>
           </div>

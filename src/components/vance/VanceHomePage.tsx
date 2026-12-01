@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  ChevronRight,
-  ChevronLeft,
+  ArrowRight,
+  ArrowLeft,
   Pause,
   Play,
   Instagram,
@@ -188,8 +188,17 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
   const [heroDir, setHeroDir] = useState(1);
   const [heroPlaying, setHeroPlaying] = useState(true);
   const [heroHovered, setHeroHovered] = useState(false);
+  const [seasonalIdx, setSeasonalIdx] = useState(0);
+  const [seasonalDir, setSeasonalDir] = useState(1);
   const [bestIdx, setBestIdx] = useState(0);
   const [bestDir, setBestDir] = useState(1);
+
+  const heroTouchStartX = useRef<number | null>(null);
+  const heroTouchStartY = useRef<number | null>(null);
+  const seasonalTouchStartX = useRef<number | null>(null);
+  const seasonalTouchStartY = useRef<number | null>(null);
+  const bestTouchStartX = useRef<number | null>(null);
+  const bestTouchStartY = useRef<number | null>(null);
 
   const isAr = lang === 'ar';
 
@@ -217,15 +226,30 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
     .filter((p) => VANCE_PRODUCT_META[p.id]?.isFeatured)
     .slice(0, 4);
 
+  const seasonalIds = ['dc-lumi', 'dc-toot-bahrini', 'dc-mango-tango', 'dc-tamr-hindi'];
+  const seasonalProducts = seasonalIds
+    .map((id) => products.find((p) => p.id === id))
+    .filter((p): p is Product => Boolean(p));
+  const activeSeasonalProduct =
+    seasonalProducts[seasonalIdx % Math.max(1, seasonalProducts.length)] || products[0];
+
   const bestSellerProducts = products
     .filter((p) => VANCE_PRODUCT_META[p.id]?.isBestSeller)
     .slice(0, 8);
 
   const bestSellerSlides: Product[][] = [];
-  for (let i = 0; i < bestSellerProducts.length; i += 2) {
-    bestSellerSlides.push(bestSellerProducts.slice(i, i + 2));
+  for (let i = 0; i < bestSellerProducts.length; i += 4) {
+    bestSellerSlides.push(bestSellerProducts.slice(i, i + 4));
   }
   const activeBestSlide = bestSellerSlides[bestIdx] || bestSellerSlides[0] || [];
+
+  const goToSeasonalSlide = (nextIndex: number, direction?: number) => {
+    if (seasonalProducts.length <= 1) return;
+    const normalized =
+      (nextIndex + seasonalProducts.length) % seasonalProducts.length;
+    setSeasonalDir(direction ?? (normalized >= seasonalIdx ? 1 : -1));
+    setSeasonalIdx(normalized);
+  };
 
   const goToBestSlide = (nextIndex: number, direction?: number) => {
     if (bestSellerSlides.length <= 1) return;
@@ -248,23 +272,62 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
     <div className="bg-[#FFFFFF] text-[#141010] overflow-x-clip">
       {/* 1. Full-Bleed Animated Multi-Slide Hero Banner Slider (Mobile Portrait Sized + Desktop 16:9) */}
       <section
-        className="relative w-full aspect-[4/5] min-h-[470px] sm:min-h-0 sm:aspect-[16/9] max-h-[760px] overflow-hidden bg-[#FAF2E4]"
+        className="relative w-full aspect-[4/5] min-h-[470px] sm:min-h-0 sm:aspect-[16/9] max-h-[760px] overflow-hidden bg-[#141010] group/hero"
         onMouseEnter={() => setHeroHovered(true)}
         onMouseLeave={() => setHeroHovered(false)}
+        onTouchStart={(e) => {
+          heroTouchStartX.current = e.touches[0].clientX;
+          heroTouchStartY.current = e.touches[0].clientY;
+        }}
+        onTouchEnd={(e) => {
+          if (heroTouchStartX.current === null || heroTouchStartY.current === null) return;
+          const dx = e.changedTouches[0].clientX - heroTouchStartX.current;
+          const dy = e.changedTouches[0].clientY - heroTouchStartY.current;
+          heroTouchStartX.current = null;
+          heroTouchStartY.current = null;
+          if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+            if (dx < 0) goToHeroSlide(heroIdx + 1, 1);
+            else goToHeroSlide(heroIdx - 1, -1);
+          }
+        }}
       >
         <AnimatePresence initial={false} custom={heroDir} mode="sync">
           <motion.div
             key={activeSlide.id}
             custom={heroDir}
-            initial={{ opacity: 0, x: heroDir > 0 ? 48 : -48, scale: 1.04 }}
-            animate={{ opacity: 1, x: 0, scale: heroPlaying && !heroHovered ? 1.02 : 1 }}
-            exit={{ opacity: 0, x: heroDir > 0 ? -48 : 48, scale: 0.99 }}
-            transition={{
-              opacity: { duration: 0.75, ease: HERO_EASE },
-              x: { duration: 0.85, ease: HERO_EASE },
-              scale: { duration: 6.2, ease: 'easeOut' },
+            variants={{
+              enter: (dir: number) => ({
+                opacity: 0.45,
+                x: dir > 0 ? '6%' : '-6%',
+                scale: 1.08,
+                clipPath:
+                  dir > 0
+                    ? 'inset(0% 0% 0% 100%)'
+                    : 'inset(0% 100% 0% 0%)',
+              }),
+              center: {
+                opacity: 1,
+                x: '0%',
+                scale: heroPlaying && !heroHovered ? 1.02 : 1,
+                clipPath: 'inset(0% 0% 0% 0%)',
+              },
+              exit: (dir: number) => ({
+                opacity: 0.25,
+                x: dir > 0 ? '-5%' : '5%',
+                scale: 0.97,
+                clipPath: 'inset(0% 0% 0% 0%)',
+              }),
             }}
-            className="absolute inset-0 w-full h-full"
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{
+              clipPath: { duration: 0.85, ease: HERO_EASE },
+              x: { duration: 0.9, ease: HERO_EASE },
+              opacity: { duration: 0.65, ease: HERO_EASE },
+              scale: { duration: 6.4, ease: 'easeOut' },
+            }}
+            className="absolute inset-0 w-full h-full will-change-transform"
           >
             <img
               src={activeSlide.image}
@@ -277,61 +340,75 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
         {/* Subtle luxury gradient veil for legibility */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-60 sm:h-44 md:h-52 bg-gradient-to-t from-[#141010]/85 via-[#141010]/45 to-transparent pointer-events-none z-10"
+          className="absolute inset-x-0 bottom-0 h-60 sm:h-44 md:h-56 bg-gradient-to-t from-[#141010]/85 via-[#141010]/45 to-transparent pointer-events-none z-10"
         />
 
-        {/* Prev / Next Hero Arrows */}
-        <button
+        {/* Modern Glass Circular Prev / Next Hero Arrows */}
+        <motion.button
           type="button"
           aria-label="Previous hero slide"
+          whileHover={{ scale: 1.08 }}
+          whileTap={{ scale: 0.92 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 24 }}
           onClick={() => goToHeroSlide(heroIdx - 1, -1)}
-          className="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 bg-white/85 hover:bg-[#D7191F] text-[#141010] hover:text-white transition-all duration-300 absolute start-2.5 sm:start-4 top-[40%] sm:top-1/2 -translate-y-1/2 z-20 shadow-sm cursor-pointer"
+          className="group flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#141010]/45 backdrop-blur-md border border-white/25 hover:bg-[#D7191F] hover:border-[#D7191F] text-white transition-colors duration-300 absolute start-3 sm:start-5 top-[42%] sm:top-1/2 -translate-y-1/2 z-20 shadow-lg cursor-pointer"
         >
-          <ChevronLeft className={`w-4 h-4 stroke-[1.6] ${isAr ? 'rotate-180' : ''}`} />
-        </button>
+          <ArrowLeft
+            className={`w-4 h-4 stroke-[1.75] transition-transform duration-300 group-hover:-translate-x-0.5 ${
+              isAr ? 'rotate-180 group-hover:translate-x-0.5' : ''
+            }`}
+          />
+        </motion.button>
 
-        <button
+        <motion.button
           type="button"
           aria-label="Next hero slide"
+          whileHover={{ scale: 1.08 }}
+          whileTap={{ scale: 0.92 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 24 }}
           onClick={() => goToHeroSlide(heroIdx + 1, 1)}
-          className="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 bg-white/85 hover:bg-[#D7191F] text-[#141010] hover:text-white transition-all duration-300 absolute end-2.5 sm:end-4 top-[40%] sm:top-1/2 -translate-y-1/2 z-20 shadow-sm cursor-pointer"
+          className="group flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#141010]/45 backdrop-blur-md border border-white/25 hover:bg-[#D7191F] hover:border-[#D7191F] text-white transition-colors duration-300 absolute end-3 sm:end-5 top-[42%] sm:top-1/2 -translate-y-1/2 z-20 shadow-lg cursor-pointer"
         >
-          <ChevronRight className={`w-4 h-4 stroke-[1.6] ${isAr ? 'rotate-180' : ''}`} />
-        </button>
+          <ArrowRight
+            className={`w-4 h-4 stroke-[1.75] transition-transform duration-300 group-hover:translate-x-0.5 ${
+              isAr ? 'rotate-180 group-hover:-translate-x-0.5' : ''
+            }`}
+          />
+        </motion.button>
 
-        {/* Staggered Overlay Typography & Controls */}
+        {/* Staggered Blur-Reveal Overlay Typography & Controls */}
         <div className="absolute bottom-5 start-4 end-4 sm:bottom-6 md:bottom-8 md:start-9 md:end-9 z-20 flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 sm:gap-4">
           <AnimatePresence mode="wait">
             <motion.div
               key={`${activeSlide.id}-copy`}
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.5, ease: HERO_EASE }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, y: -10, filter: 'blur(4px)' }}
+              transition={{ duration: 0.35, ease: HERO_EASE }}
               className="text-[#FFF8F2] space-y-1.5 sm:space-y-2"
             >
               <motion.p
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.06, ease: HERO_EASE }}
+                initial={{ opacity: 0, y: 14, filter: 'blur(4px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ duration: 0.5, delay: 0.08, ease: HERO_EASE }}
                 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C9A24B]"
               >
                 {isAr ? activeSlide.eyebrowAr : activeSlide.eyebrowEn}
               </motion.p>
 
               <motion.h1
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.12, ease: HERO_EASE }}
+                initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ duration: 0.55, delay: 0.16, ease: HERO_EASE }}
                 className="text-[22px] sm:text-[26px] md:text-[32px] font-semibold tracking-[0.01em] text-[#FFF8F2] leading-tight"
               >
                 {isAr ? activeSlide.titleAr : activeSlide.titleEn}
               </motion.h1>
 
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.18, ease: HERO_EASE }}
+                transition={{ duration: 0.5, delay: 0.24, ease: HERO_EASE }}
                 className="flex flex-wrap items-center gap-4 sm:gap-5 md:gap-6 text-[11px] font-semibold uppercase tracking-[0.08em] pt-0.5"
               >
                 <button
@@ -352,8 +429,12 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
             </motion.div>
           </AnimatePresence>
 
-          {/* Bottom-Right Slider Progress Bars + Play/Pause & EQ Rhythm */}
-          <div className="flex items-center gap-3.5 sm:gap-4 text-white/90">
+          {/* Bottom-Right Slider Counter, Progress Bars & Play/Pause */}
+          <div className="flex items-center gap-3 sm:gap-4 text-white/90">
+            <span className="text-[11px] font-medium tabular-nums tracking-[0.14em] text-white/80">
+              {String(heroIdx + 1).padStart(2, '0')} / {String(HERO_SLIDES.length).padStart(2, '0')}
+            </span>
+
             <div className="flex items-center gap-2" role="tablist" aria-label="Hero banner slides">
               {HERO_SLIDES.map((slide, idx) => {
                 const isActive = idx === heroIdx;
@@ -367,7 +448,7 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
                     onClick={() => goToHeroSlide(idx)}
                     className="group py-2 cursor-pointer"
                   >
-                    <span className="block relative w-10 md:w-14 h-[3px] bg-white/30 overflow-hidden">
+                    <span className="block relative w-10 md:w-14 h-[3px] rounded-full bg-white/30 overflow-hidden">
                       {isActive && (
                         <motion.span
                           key={`${slide.id}-${heroPlaying ? 'play' : 'pause'}`}
@@ -387,18 +468,20 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
               })}
             </div>
 
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.92 }}
               onClick={() => setHeroPlaying((prev) => !prev)}
               aria-label={heroPlaying ? 'Pause hero slider' : 'Play hero slider'}
-              className="p-1.5 rounded-full bg-white/15 hover:bg-[#D7191F] transition-colors cursor-pointer"
+              className="p-2 rounded-full bg-[#141010]/45 backdrop-blur-md border border-white/20 hover:bg-[#D7191F] hover:border-[#D7191F] transition-colors cursor-pointer"
             >
               {heroPlaying ? (
-                <Pause className="w-3.5 h-3.5" />
+                <Pause className="w-3 h-3" />
               ) : (
-                <Play className="w-3.5 h-3.5" />
+                <Play className="w-3 h-3" />
               )}
-            </button>
+            </motion.button>
 
             <span className="flex items-end gap-[2.5px] h-3.5" aria-hidden="true">
               <motion.span
@@ -444,7 +527,7 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
         >
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#D7191F]">
-              {isAr ? 'مختارات د. تشيلي' : 'DR. CHILLI PICKS'}
+              {isAr ? 'التشكيلة البحرينية المميزة' : 'SIGNATURE BAHRAINI LINEUP'}
             </p>
             <h2 className="text-[18px] sm:text-[20px] md:text-[24px] font-semibold tracking-[0.01em] text-[#141010]">
               {isAr ? 'المنتجات المميزة' : 'Featured Products'}
@@ -528,119 +611,174 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
         </motion.button>
       </section>
 
-      {/* 5. Original 50/50 Row 2: Best Sellers (2-Product Slider matching Reference) + Extreme/Madness Collection */}
+      {/* 5. Original 50/50 Row 2: Seasonal Products (Single Product Slider) + Extreme/Madness Collection */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-0 items-stretch">
-        {/* Left: Centered Best Sellers 2-Product Slider */}
+        {/* Left: Centered Seasonal Products Single-Product Slider */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.55, ease: HERO_EASE }}
-          className="bg-[#F7F7F7] flex flex-col items-center justify-center px-2 sm:px-6 lg:px-10 py-8 sm:py-10 md:py-12 border-b md:border-b-0 border-[#EFEFEF]"
+          onTouchStart={(e) => {
+            seasonalTouchStartX.current = e.touches[0].clientX;
+            seasonalTouchStartY.current = e.touches[0].clientY;
+          }}
+          onTouchEnd={(e) => {
+            if (seasonalTouchStartX.current === null || seasonalTouchStartY.current === null) return;
+            const dx = e.changedTouches[0].clientX - seasonalTouchStartX.current;
+            const dy = e.changedTouches[0].clientY - seasonalTouchStartY.current;
+            seasonalTouchStartX.current = null;
+            seasonalTouchStartY.current = null;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+              if (dx < 0) goToSeasonalSlide(seasonalIdx + 1, 1);
+              else goToSeasonalSlide(seasonalIdx - 1, -1);
+            }
+          }}
+          className="bg-[#F7F7F7] flex flex-col items-center justify-center px-3 sm:px-6 lg:px-10 py-8 sm:py-10 md:py-12 border-b md:border-b-0 border-[#EFEFEF]"
         >
-          <div className="text-center space-y-1.5 mb-5 sm:mb-7 max-w-[460px] mx-auto px-3">
+          <div className="text-center space-y-1.5 mb-5 sm:mb-7 max-w-[420px] mx-auto px-3">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#D7191F]">
+              {isAr ? 'دفعات الحصاد البحريني' : 'LIMITED HARVEST RELEASES'}
+            </p>
             <h2 className="text-[20px] sm:text-[22px] md:text-[26px] font-semibold tracking-[0.01em] text-[#141010]">
-              {isAr ? 'الأكثر مبيعاً' : 'Best Sellers'}
+              {isAr ? 'المنتجات الموسمية' : 'Seasonal Products'}
             </h2>
             <p className="text-[12px] sm:text-[13px] md:text-[14px] text-[#555555]">
               {isAr
-                ? 'مختارات د. تشيلي الأكثر طلباً في البحرين.'
-                : 'Discover the hottest small-batch favorites in Bahrain.'}
+                ? 'نكهات موسمية من اللومي، التوت البحريني، المانجو والتمر الهندي.'
+                : 'Small-batch seasonal infusions — Lumi, Toot Baharain, Mango Tango & Tamr Hindi.'}
             </p>
           </div>
 
-          <div className="w-full max-w-[680px] mx-auto flex items-center gap-2 sm:gap-3">
-            <button
+          <div className="w-full max-w-[440px] mx-auto flex items-center justify-center gap-3 sm:gap-5">
+            <motion.button
               type="button"
-              aria-label="Previous best sellers"
-              onClick={() => goToBestSlide(bestIdx - 1, -1)}
-              className="hidden sm:inline-flex p-2 text-[#555555] hover:text-[#141010] transition-colors cursor-pointer shrink-0"
+              aria-label="Previous seasonal product"
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.91 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+              onClick={() => goToSeasonalSlide(seasonalIdx - 1, -1)}
+              className="group hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-full bg-white border border-[#E2DEDE] text-[#141010] shadow-xs hover:bg-[#141010] hover:text-white hover:border-[#141010] transition-colors duration-250 cursor-pointer shrink-0"
             >
-              <ChevronLeft className={`w-5 h-5 stroke-[1.5] ${isAr ? 'rotate-180' : ''}`} />
-            </button>
+              <ArrowLeft
+                className={`w-4 h-4 stroke-[1.75] transition-transform duration-250 group-hover:-translate-x-0.5 ${
+                  isAr ? 'rotate-180 group-hover:translate-x-0.5' : ''
+                }`}
+              />
+            </motion.button>
 
-            <div className="flex-1 min-w-0 overflow-hidden">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={bestIdx}
-                  initial={{ opacity: 0, x: bestDir * 24 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: bestDir * -24 }}
-                  transition={{ duration: 0.28, ease: HERO_EASE }}
-                  className="grid grid-cols-2 gap-1.5 sm:gap-3.5"
-                >
-                  {activeBestSlide.map((item) => (
+            <div className="w-full max-w-[290px] sm:max-w-[320px] overflow-hidden">
+              <AnimatePresence mode="wait" custom={seasonalDir} initial={false}>
+                {activeSeasonalProduct && (
+                  <motion.div
+                    key={activeSeasonalProduct.id}
+                    custom={seasonalDir}
+                    initial={{
+                      opacity: 0,
+                      x: seasonalDir * 44,
+                      scale: 0.95,
+                      filter: 'blur(3px)',
+                    }}
+                    animate={{
+                      opacity: 1,
+                      x: 0,
+                      scale: 1,
+                      filter: 'blur(0px)',
+                    }}
+                    exit={{
+                      opacity: 0,
+                      x: seasonalDir * -40,
+                      scale: 0.95,
+                      filter: 'blur(2px)',
+                    }}
+                    transition={{ duration: 0.36, ease: HERO_EASE }}
+                  >
                     <VanceProductCard
-                      key={item.id}
-                      product={item}
+                      product={activeSeasonalProduct}
                       currency={currency}
                       lang={lang}
-                      isSaved={savedIds.includes(item.id)}
+                      isSaved={savedIds.includes(activeSeasonalProduct.id)}
                       onToggleSave={onToggleSave}
                       onSelectProduct={onSelectProduct}
                       onAddToCart={onAddToCart}
                       onExpressCheckout={onExpressCheckout}
                     />
-                  ))}
-                </motion.div>
+                  </motion.div>
+                )}
               </AnimatePresence>
             </div>
 
-            <button
+            <motion.button
               type="button"
-              aria-label="Next best sellers"
-              onClick={() => goToBestSlide(bestIdx + 1, 1)}
-              className="hidden sm:inline-flex p-2 text-[#555555] hover:text-[#141010] transition-colors cursor-pointer shrink-0"
+              aria-label="Next seasonal product"
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.91 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+              onClick={() => goToSeasonalSlide(seasonalIdx + 1, 1)}
+              className="group hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-full bg-white border border-[#E2DEDE] text-[#141010] shadow-xs hover:bg-[#141010] hover:text-white hover:border-[#141010] transition-colors duration-250 cursor-pointer shrink-0"
             >
-              <ChevronRight className={`w-5 h-5 stroke-[1.5] ${isAr ? 'rotate-180' : ''}`} />
-            </button>
+              <ArrowRight
+                className={`w-4 h-4 stroke-[1.75] transition-transform duration-250 group-hover:translate-x-0.5 ${
+                  isAr ? 'rotate-180 group-hover:-translate-x-0.5' : ''
+                }`}
+              />
+            </motion.button>
           </div>
 
           <div
-            className="flex items-center justify-center gap-3 sm:gap-2 mt-5 sm:mt-6"
+            className="flex items-center justify-center gap-3.5 sm:gap-3 mt-5 sm:mt-6"
             role="tablist"
-            aria-label="Best sellers slides"
+            aria-label="Seasonal product slides"
           >
-            <button
+            <motion.button
               type="button"
-              aria-label="Previous best sellers"
-              onClick={() => goToBestSlide(bestIdx - 1, -1)}
-              className="sm:hidden p-1.5 text-[#555555] hover:text-[#141010] cursor-pointer"
+              aria-label="Previous seasonal product"
+              whileTap={{ scale: 0.9 }}
+              onClick={() => goToSeasonalSlide(seasonalIdx - 1, -1)}
+              className="sm:hidden inline-flex items-center justify-center w-8 h-8 rounded-full bg-white border border-[#E2DEDE] text-[#141010] shadow-xs active:bg-[#141010] active:text-white cursor-pointer"
             >
-              <ChevronLeft className={`w-4 h-4 stroke-[1.6] ${isAr ? 'rotate-180' : ''}`} />
-            </button>
+              <ArrowLeft className={`w-3.5 h-3.5 stroke-[1.75] ${isAr ? 'rotate-180' : ''}`} />
+            </motion.button>
 
-            {bestSellerSlides.map((_, idx) => {
-              const active = idx === bestIdx;
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  aria-label={`Best sellers slide ${idx + 1}`}
-                  onClick={() => goToBestSlide(idx)}
-                  className="py-2 px-0.5 cursor-pointer"
-                >
-                  <span
-                    className={`block h-[2px] transition-all duration-300 ${
-                      active
-                        ? 'w-7 bg-[#141010]'
-                        : 'w-4 bg-[#CFCFCF] hover:bg-[#888888]'
-                    }`}
-                  />
-                </button>
-              );
-            })}
+            <div className="flex items-center gap-2">
+              {seasonalProducts.map((p, idx) => {
+                const active = idx === seasonalIdx;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    aria-label={p.name}
+                    onClick={() => goToSeasonalSlide(idx)}
+                    className="relative py-2 px-0.5 cursor-pointer"
+                  >
+                    <span className="block w-5 sm:w-6 h-[2.5px] rounded-full bg-[#D8D4D4] overflow-hidden" />
+                    {active && (
+                      <motion.span
+                        layoutId="seasonal-active-pill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="absolute inset-x-0.5 top-2 h-[2.5px] rounded-full bg-[#D7191F]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
 
-            <button
+            <span className="hidden sm:inline-block text-[11px] font-medium tabular-nums tracking-[0.12em] text-[#7A7171]">
+              {String(seasonalIdx + 1).padStart(2, '0')}/{String(seasonalProducts.length).padStart(2, '0')}
+            </span>
+
+            <motion.button
               type="button"
-              aria-label="Next best sellers"
-              onClick={() => goToBestSlide(bestIdx + 1, 1)}
-              className="sm:hidden p-1.5 text-[#555555] hover:text-[#141010] cursor-pointer"
+              aria-label="Next seasonal product"
+              whileTap={{ scale: 0.9 }}
+              onClick={() => goToSeasonalSlide(seasonalIdx + 1, 1)}
+              className="sm:hidden inline-flex items-center justify-center w-8 h-8 rounded-full bg-white border border-[#E2DEDE] text-[#141010] shadow-xs active:bg-[#141010] active:text-white cursor-pointer"
             >
-              <ChevronRight className={`w-4 h-4 stroke-[1.6] ${isAr ? 'rotate-180' : ''}`} />
-            </button>
+              <ArrowRight className={`w-3.5 h-3.5 stroke-[1.75] ${isAr ? 'rotate-180' : ''}`} />
+            </motion.button>
           </div>
         </motion.div>
 
@@ -710,6 +848,176 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
             <ArrowUpRight className="w-3.5 h-3.5 opacity-80 group-hover:opacity-100" />
           </span>
         </motion.button>
+      </section>
+
+      {/* 6B. Best Sellers 4-Column Slider (Same Design as Featured Products) Before Instagram */}
+      <section
+        className="bg-[#FFFFFF] pt-7 sm:pt-9 pb-6 sm:pb-8 border-t border-[#EFEFEF]"
+        onTouchStart={(e) => {
+          bestTouchStartX.current = e.touches[0].clientX;
+          bestTouchStartY.current = e.touches[0].clientY;
+        }}
+        onTouchEnd={(e) => {
+          if (bestTouchStartX.current === null || bestTouchStartY.current === null) return;
+          const dx = e.changedTouches[0].clientX - bestTouchStartX.current;
+          const dy = e.changedTouches[0].clientY - bestTouchStartY.current;
+          bestTouchStartX.current = null;
+          bestTouchStartY.current = null;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+            if (dx < 0) goToBestSlide(bestIdx + 1, 1);
+            else goToBestSlide(bestIdx - 1, -1);
+          }
+        }}
+      >
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.5, ease: HERO_EASE }}
+          className="px-4 md:px-7 flex items-end justify-between gap-4 mb-4 sm:mb-5"
+        >
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#D7191F]">
+              {isAr ? 'الأكثر طلباً في البحرين' : 'MOST ORDERED IN BAHRAIN'}
+            </p>
+            <h2 className="text-[18px] sm:text-[20px] md:text-[24px] font-semibold tracking-[0.01em] text-[#141010]">
+              {isAr ? 'الأكثر مبيعاً' : 'Best Sellers'}
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+            <div className="flex items-center gap-1.5">
+              <motion.button
+                type="button"
+                aria-label="Previous best sellers"
+                whileHover={{ scale: 1.07 }}
+                whileTap={{ scale: 0.91 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                onClick={() => goToBestSlide(bestIdx - 1, -1)}
+                className="group inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white border border-[#E2DEDE] text-[#141010] shadow-xs hover:bg-[#141010] hover:text-white hover:border-[#141010] transition-colors duration-250 cursor-pointer"
+              >
+                <ArrowLeft
+                  className={`w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[1.75] transition-transform duration-250 group-hover:-translate-x-0.5 ${
+                    isAr ? 'rotate-180 group-hover:translate-x-0.5' : ''
+                  }`}
+                />
+              </motion.button>
+
+              <span className="hidden sm:inline-block text-[11px] font-medium tabular-nums tracking-[0.12em] text-[#7A7171] px-1">
+                {String(bestIdx + 1).padStart(2, '0')}/{String(bestSellerSlides.length).padStart(2, '0')}
+              </span>
+
+              <motion.button
+                type="button"
+                aria-label="Next best sellers"
+                whileHover={{ scale: 1.07 }}
+                whileTap={{ scale: 0.91 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                onClick={() => goToBestSlide(bestIdx + 1, 1)}
+                className="group inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white border border-[#E2DEDE] text-[#141010] shadow-xs hover:bg-[#141010] hover:text-white hover:border-[#141010] transition-colors duration-250 cursor-pointer"
+              >
+                <ArrowRight
+                  className={`w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[1.75] transition-transform duration-250 group-hover:translate-x-0.5 ${
+                    isAr ? 'rotate-180 group-hover:-translate-x-0.5' : ''
+                  }`}
+                />
+              </motion.button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onSelectCollection('All')}
+              className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#141010] underline decoration-[#D7191F] decoration-2 underline-offset-4 hover:text-[#D7191F] transition-colors cursor-pointer"
+            >
+              {isAr ? 'عرض الكل' : 'VIEW ALL'}
+            </button>
+          </div>
+        </motion.div>
+
+        <div className="overflow-hidden">
+          <AnimatePresence mode="wait" custom={bestDir} initial={false}>
+            <motion.div
+              key={bestIdx}
+              custom={bestDir}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-1 bg-white px-1.5 sm:px-0.5"
+            >
+              {activeBestSlide.map((item, idx) => (
+                <motion.div
+                  key={item.id}
+                  initial={{
+                    opacity: 0,
+                    x: bestDir * 36,
+                    scale: 0.97,
+                    filter: 'blur(3px)',
+                  }}
+                  animate={{
+                    opacity: 1,
+                    x: 0,
+                    scale: 1,
+                    filter: 'blur(0px)',
+                  }}
+                  exit={{
+                    opacity: 0,
+                    x: bestDir * -32,
+                    scale: 0.97,
+                    filter: 'blur(2px)',
+                  }}
+                  transition={{
+                    duration: 0.36,
+                    delay: idx * 0.05,
+                    ease: HERO_EASE,
+                  }}
+                >
+                  <VanceProductCard
+                    product={item}
+                    currency={currency}
+                    lang={lang}
+                    isSaved={savedIds.includes(item.id)}
+                    onToggleSave={onToggleSave}
+                    onSelectProduct={onSelectProduct}
+                    onAddToCart={onAddToCart}
+                    onExpressCheckout={onExpressCheckout}
+                  />
+                </motion.div>
+              ))}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {bestSellerSlides.length > 1 && (
+          <div
+            className="flex items-center justify-center gap-2 mt-4 sm:mt-5"
+            role="tablist"
+            aria-label="Best sellers slides"
+          >
+            {bestSellerSlides.map((_, idx) => {
+              const active = idx === bestIdx;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  aria-label={`Best sellers slide ${idx + 1}`}
+                  onClick={() => goToBestSlide(idx)}
+                  className="relative py-2 px-0.5 cursor-pointer"
+                >
+                  <span className="block w-6 sm:w-8 h-[2.5px] rounded-full bg-[#D8D4D4] overflow-hidden" />
+                  {active && (
+                    <motion.span
+                      layoutId="best-sellers-grid-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-x-0.5 top-2 h-[2.5px] rounded-full bg-[#D7191F]"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* 7. Instagram Community Section (@dr.chilli.bh) */}
