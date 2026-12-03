@@ -25,6 +25,8 @@ import { VanceHomePage } from './components/vance/VanceHomePage';
 import { VanceCollectionPage } from './components/vance/VanceCollectionPage';
 import { VanceProductDetailPage } from './components/vance/VanceProductDetailPage';
 import { VanceFooter } from './components/vance/VanceFooter';
+import { Option2HomePage } from './components/option2/Option2HomePage';
+import { DesignOptionSwitcher, DesignOption } from './components/DesignOptionSwitcher';
 
 type PageView = 'home' | 'collection' | 'product' | 'cart' | 'checkout';
 
@@ -32,6 +34,7 @@ export function App() {
   const brandTheme = 'vance' as const;
   const activeProducts = VANCE_PRODUCTS;
 
+  const [designOption, setDesignOption] = useState<DesignOption>('option2');
   const [pageView, setPageView] = useState<PageView>('home');
   const [currency, setCurrency] = useState<CurrencyConfig>(VANCE_DEFAULT_CURRENCY);
   const [activeCollection, setActiveCollection] = useState<CollectionCategory>('All');
@@ -233,24 +236,39 @@ export function App() {
         <AnimatePresence mode="wait">
           {pageView === 'home' && (
             <motion.main
-              key="view-home-vance"
+              key={`view-home-${designOption}`}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             >
-              <VanceHomePage
-                products={VANCE_PRODUCTS}
-                currency={currency}
-                lang={vanceLang}
-                savedIds={savedIds}
-                onToggleSave={toggleSaveProduct}
-                onSelectProduct={navigateToProduct}
-                onSelectCollection={navigateToCollection}
-                onAddToCart={handleAddToCart}
-                onExpressCheckout={handleExpressCheckout}
-                onOpenModal={(m) => setActiveInfoModal(m)}
-              />
+              {designOption === 'option2' ? (
+                <Option2HomePage
+                  products={VANCE_PRODUCTS}
+                  currency={currency}
+                  lang={vanceLang}
+                  savedIds={savedIds}
+                  onToggleSave={toggleSaveProduct}
+                  onSelectProduct={navigateToProduct}
+                  onSelectCollection={navigateToCollection}
+                  onAddToCart={handleAddToCart}
+                  onExpressCheckout={handleExpressCheckout}
+                  onOpenModal={(m) => setActiveInfoModal(m)}
+                />
+              ) : (
+                <VanceHomePage
+                  products={VANCE_PRODUCTS}
+                  currency={currency}
+                  lang={vanceLang}
+                  savedIds={savedIds}
+                  onToggleSave={toggleSaveProduct}
+                  onSelectProduct={navigateToProduct}
+                  onSelectCollection={navigateToCollection}
+                  onAddToCart={handleAddToCart}
+                  onExpressCheckout={handleExpressCheckout}
+                  onOpenModal={(m) => setActiveInfoModal(m)}
+                />
+              )}
             </motion.main>
           )}
 
@@ -440,6 +458,11 @@ export function App() {
           onOpenSaved={() => setSavedOpen(true)}
           onOpenCart={() => setCartOpen(true)}
           onOpenModal={(m) => setActiveInfoModal(m)}
+        />
+
+        <DesignOptionSwitcher
+          activeOption={designOption}
+          onChange={setDesignOption}
         />
       </div>
     </MotionConfig>

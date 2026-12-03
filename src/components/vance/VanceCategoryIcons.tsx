@@ -81,3 +81,100 @@ export const renderVanceCategoryIcon = (
       return <AcharJarIcon className={className} />;
   }
 };
+
+export const FullColorCategoryIcon: React.FC<{
+  category: VanceFilterCategory;
+  className?: string;
+}> = ({ category, className = 'w-10 h-10 sm:w-11 sm:h-11' }) => {
+  switch (category) {
+    case 'Hot Sauces':
+      return (
+        <svg
+          viewBox="0 0 36 36"
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth="1.65"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={`text-white ${className}`}
+          aria-hidden="true"
+        >
+          {/* Cap & Neck */}
+          <rect x="15" y="4" width="6" height="3.5" rx="1" />
+          <path d="M15.5 7.5v3.5l-3.8 4.4a3 3 0 0 0-.7 2V29a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 25 29V17.4a3 3 0 0 0-.7-2L20.5 11V7.5" />
+          <path d="M14.5 11h7" />
+          {/* Minimalist Flame Drop Inside Bottle */}
+          <path d="M18.3 17.8c.5 1.5 2.1 2.4 2.7 4.2.5 1.7-.4 3.8-2.4 4.3-1.8.4-3.6-.8-3.8-2.6-.2-1.5.7-2.9 1.7-3.8.2.8.8 1.4 1.4 1.6-.4-1.3-.1-2.5.4-3.7Z" />
+        </svg>
+      );
+
+    case 'Achar':
+      return (
+        <svg
+          viewBox="0 0 36 36"
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth="1.65"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={`text-white ${className}`}
+          aria-hidden="true"
+        >
+          {/* Jar Lid & Body */}
+          <rect x="10.5" y="5" width="15" height="3.8" rx="1.2" />
+          <path d="M10.5 8.8h15l1.6 3.2v15a3.5 3.5 0 0 1-3.5 3.5H12.4a3.5 3.5 0 0 1-3.5-3.5V12l1.6-3.2Z" />
+          <path d="M9.5 13.8h17" />
+          {/* Olives & Pickled Chilli Inside */}
+          <circle cx="14.5" cy="20" r="2.4" />
+          <circle cx="21.5" cy="24" r="2.3" />
+          <path d="M19.2 16.5c2-.4 3.5.7 3.8 2.2-1.7.4-3.1-.4-3.8-2.2Z" />
+        </svg>
+      );
+
+    case 'Mabooch':
+      return (
+        <svg
+          viewBox="0 0 36 36"
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth="1.65"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={`text-white ${className}`}
+          aria-hidden="true"
+        >
+          {/* Ceramic Bowl & Base */}
+          <path d="M5.5 18h25a12.5 12.5 0 0 1-25 0Z" />
+          <path d="M12.5 30.5h11" />
+          {/* Crushed Chilli Mound & Spoon */}
+          <path d="M8.5 18c2-2.8 5.5-4.2 9.5-4.2 4 0 7.5 1.4 9.5 4.2" />
+          <path d="M22.2 17.4 29 7.2" />
+          {/* Delicate Spice Heat Wisps */}
+          <path d="M12.8 10.2c0-1.4 1.1-2.1 1.1-3.6" />
+          <path d="M17.8 9.5c0-1.4 1.1-2.1 1.1-3.6" />
+        </svg>
+      );
+
+    case 'Spices':
+      return (
+        <svg
+          viewBox="0 0 36 36"
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth="1.65"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={`text-white ${className}`}
+          aria-hidden="true"
+        >
+          {/* Mortar & Pestle */}
+          <path d="M6.5 18.5h23a11.5 11.5 0 0 1-23 0Z" />
+          <path d="M12.5 30h11" />
+          <path d="M21.5 18.5 29 7.5" />
+          {/* Spice Pile & Botanical Herb/Star Anise */}
+          <path d="M9.5 18.5c2-2.8 5.1-4.3 8.5-4.3 3.4 0 6.5 1.5 8.5 4.3" />
+          <path d="M12.5 6.5v5M10.3 7.8l4.4 2.4M14.7 7.8l-4.4 2.4" />
+        </svg>
+      );
+  }
+};
