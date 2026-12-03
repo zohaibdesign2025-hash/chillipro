@@ -8,9 +8,12 @@ import {
   Heart,
   User,
   ShoppingBag,
+  Globe,
 } from 'lucide-react';
 import { CURRENCIES, CurrencyConfig, CollectionCategory } from '../../data/catalog';
+import { VanceFilterCategory } from '../../data/vanceCatalog';
 import { DrChilliLogo } from './DrChilliLogo';
+import { renderVanceCategoryIcon } from './VanceCategoryIcons';
 
 interface VanceHeaderProps {
   isHomeOverlay: boolean;
@@ -48,6 +51,18 @@ const TICKER_ITEMS: Array<{ textEn: string; textAr: string; category: Collection
   },
 ];
 
+const NAV_CATEGORIES: Array<{
+  key: VanceFilterCategory;
+  labelEn: string;
+  labelAr: string;
+  category: CollectionCategory;
+}> = [
+  { key: 'Hot Sauces', labelEn: 'Hot Sauces', labelAr: 'الصلصات الحارة', category: 'Loungers & Daybeds' },
+  { key: 'Mabooch', labelEn: 'Mabooch', labelAr: 'المعبوج', category: 'Ottomans & footstools' },
+  { key: 'Spices', labelEn: 'Spices', labelAr: 'التوابل', category: 'Side Tables' },
+  { key: 'Achar', labelEn: 'Achar', labelAr: 'الأجار', category: 'Outdoor lounge chairs' },
+];
+
 export const VanceHeader: React.FC<VanceHeaderProps> = ({
   isHomeOverlay,
   cartCount,
@@ -82,12 +97,10 @@ export const VanceHeader: React.FC<VanceHeaderProps> = ({
     return () => window.clearInterval(timer);
   }, []);
 
-  const useTransparentHeader = isHomeOverlay && !scrolled;
-
   return (
     <header className="sticky top-0 left-0 right-0 z-40 bg-[#FFFFFF]">
       {/* Top Utility Bar */}
-      <div className="bg-[#D7191F] text-[#FFFFFF] h-[30px] px-4 md:px-7 flex items-center justify-between text-[11px] tracking-[0.01em] border-b border-white/15">
+      <div className="bg-[#D7191F] text-[#FFFFFF] h-[32px] px-4 md:px-7 flex items-center justify-between text-[11px] tracking-[0.01em] border-b border-white/15">
         {/* Left: Bahrain Stockists */}
         <button
           type="button"
@@ -124,8 +137,20 @@ export const VanceHeader: React.FC<VanceHeaderProps> = ({
           </button>
         </div>
 
-        {/* Right: Country / Currency Selector */}
-        <div className="hidden sm:flex items-center ps-4 border-s border-white/25 h-full">
+        {/* Right: Prominent Language Switcher + Country / Currency Selector */}
+        <div className="flex items-center gap-2.5 sm:gap-3 ps-2.5 sm:ps-4 border-s border-white/25 h-full shrink-0">
+          {onToggleLang && (
+            <button
+              type="button"
+              onClick={onToggleLang}
+              aria-label="Toggle language"
+              className="inline-flex items-center gap-1.5 h-[22px] px-2.5 rounded-[3px] bg-white text-[#D7191F] hover:bg-[#FFF2F2] text-[11px] font-bold tracking-[0.02em] shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Globe className="w-3 h-3 stroke-[2]" />
+              <span>{isAr ? 'English' : 'عربي'}</span>
+            </button>
+          )}
+
           <select
             aria-label="Country and currency selector"
             value={currency.code}
@@ -139,7 +164,7 @@ export const VanceHeader: React.FC<VanceHeaderProps> = ({
                 );
               }
             }}
-            className="bg-[#D7191F] text-white text-[11px] outline-none cursor-pointer pr-1"
+            className="hidden sm:block bg-[#D7191F] text-white text-[11px] font-medium outline-none cursor-pointer pr-1"
           >
             <option value="BHD">Bahrain (BHD)</option>
             <option value="USD">United States ($)</option>
@@ -152,31 +177,41 @@ export const VanceHeader: React.FC<VanceHeaderProps> = ({
 
       {/* Main Editorial Navigation Bar */}
       <div
-        className={`h-[56px] md:h-[60px] px-3 sm:px-4 md:px-7 flex items-center justify-between gap-2 transition-all duration-300 bg-[#FFFFFF] text-[#141010] border-b border-[#EBEBEB] ${
+        className={`h-[56px] md:h-[62px] px-3 sm:px-4 md:px-7 flex lg:grid lg:grid-cols-[1fr_auto_1fr] items-center justify-between gap-2 transition-all duration-300 bg-[#FFFFFF] text-[#141010] border-b border-[#EBEBEB] ${
           isHomeOverlay && scrolled ? 'shadow-xs' : ''
         }`}
       >
-        {/* Left: Menu + Search */}
-        <div className="flex items-center gap-3 sm:gap-5 md:gap-7 shrink-0">
+        {/* Left: Mobile Menu Icon + Desktop Expanded 4-Item Navigation Menu */}
+        <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onOpenMenu}
             aria-label="Open menu"
-            className="inline-flex items-center gap-1.5 sm:gap-2 py-1.5 text-[12px] font-medium tracking-[0.01em] hover:text-[#D7191F] transition-colors cursor-pointer"
+            className="lg:hidden inline-flex items-center gap-1.5 py-1.5 text-[12px] font-medium tracking-[0.01em] hover:text-[#D7191F] transition-colors cursor-pointer shrink-0"
           >
-            <Menu className="w-4 h-4 stroke-[1.6]" />
+            <Menu className="w-4 h-4 stroke-[1.7]" />
             <span className="hidden sm:inline">{isAr ? 'القائمة' : 'Menu'}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={onOpenSearch}
-            aria-label="Open search"
-            className="inline-flex items-center gap-1.5 sm:gap-2 py-1.5 text-[12px] font-medium tracking-[0.01em] hover:text-[#D7191F] transition-colors cursor-pointer"
+          <nav
+            aria-label="Primary categories"
+            className="hidden lg:flex items-center gap-3.5 xl:gap-5"
           >
-            <Search className="w-4 h-4 stroke-[1.6]" />
-            <span className="hidden sm:inline">{isAr ? 'بحث' : 'Search'}</span>
-          </button>
+            {NAV_CATEGORIES.map((item) => (
+              <button
+                key={item.labelEn}
+                type="button"
+                onClick={() => onNavigateCollection(item.category)}
+                className="relative inline-flex items-center gap-1.5 py-1.5 text-[12px] xl:text-[13px] font-medium tracking-[0.01em] text-[#141010] hover:text-[#D7191F] whitespace-nowrap transition-colors cursor-pointer group"
+              >
+                <span className="text-[#D7191F] transition-transform duration-200 group-hover:scale-110 shrink-0">
+                  {renderVanceCategoryIcon(item.key, 'w-3.5 h-3.5 xl:w-4 xl:h-4')}
+                </span>
+                <span>{isAr ? item.labelAr : item.labelEn}</span>
+                <span className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#D7191F] scale-x-0 group-hover:scale-x-100 transition-transform duration-250 origin-left" />
+              </button>
+            ))}
+          </nav>
         </div>
 
         {/* Center Brand Wordmark: Dr. Chilli Handwritten Script + ECG Heartbeat + Red Chilli */}
@@ -184,24 +219,34 @@ export const VanceHeader: React.FC<VanceHeaderProps> = ({
           type="button"
           onClick={onNavigateHome}
           aria-label="Dr. Chilli home"
-          className="hover:opacity-85 transition-opacity cursor-pointer scale-[0.88] sm:scale-100 origin-center shrink-0"
+          className="hover:opacity-85 transition-opacity cursor-pointer scale-[0.86] sm:scale-100 origin-center shrink-0 justify-self-center"
         >
           <DrChilliLogo />
         </button>
 
-        {/* Right Utility Icons: EN/AR | Wishlist | Sign In | Bag */}
-        <div className="flex items-center gap-2.5 sm:gap-4 md:gap-6 shrink-0">
-          {onToggleLang && (
-            <button
-              type="button"
-              onClick={onToggleLang}
-              aria-label="Toggle language"
-              className="py-1 text-[11px] font-semibold tracking-[0.03em] hover:text-[#D7191F] transition-colors cursor-pointer whitespace-nowrap"
-            >
-              {isAr ? 'EN' : 'عربي'}
-            </button>
-          )}
+        {/* Right Utility Area: Search Bar -> Wishlist -> Sign In -> Bag -> Arabic Toggle */}
+        <div className="flex items-center justify-end gap-2 sm:gap-3.5 xl:gap-4 shrink-0">
+          {/* Search Bar (Desktop) & Search Trigger (Mobile) placed right before Wishlist */}
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            aria-label="Search products"
+            className="hidden md:flex items-center gap-2 w-[135px] lg:w-[145px] xl:w-[175px] h-[34px] px-3 rounded-full bg-[#F6F4F4] hover:bg-[#EFECEC] border border-[#E6E2E2] text-[#766E6E] text-[12px] text-left transition-colors cursor-pointer"
+          >
+            <Search className="w-3.5 h-3.5 text-[#141010] stroke-[1.6] shrink-0" />
+            <span className="truncate">{isAr ? 'بحث...' : 'Search'}</span>
+          </button>
 
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            aria-label="Open search"
+            className="md:hidden inline-flex items-center p-1.5 text-[#141010] hover:text-[#D7191F] transition-colors cursor-pointer"
+          >
+            <Search className="w-4 h-4 stroke-[1.6]" />
+          </button>
+
+          {/* Wishlist */}
           <button
             type="button"
             onClick={onOpenSaved}
@@ -209,7 +254,7 @@ export const VanceHeader: React.FC<VanceHeaderProps> = ({
             className="relative inline-flex items-center gap-1 py-1.5 text-[12px] font-medium tracking-[0.01em] hover:text-[#D7191F] transition-colors cursor-pointer"
           >
             <Heart className="w-4 h-4 stroke-[1.6]" />
-            <span className="hidden lg:inline">{isAr ? 'المفضلة' : 'Wishlist'}</span>
+            <span className="hidden xl:inline">{isAr ? 'المفضلة' : 'Wishlist'}</span>
             {savedCount > 0 && (
               <span className="text-[10px] font-semibold tabular-nums">
                 ({savedCount})
@@ -217,6 +262,7 @@ export const VanceHeader: React.FC<VanceHeaderProps> = ({
             )}
           </button>
 
+          {/* Sign In */}
           <button
             type="button"
             onClick={onOpenAccount}
@@ -224,9 +270,10 @@ export const VanceHeader: React.FC<VanceHeaderProps> = ({
             className="hidden sm:inline-flex items-center gap-1.5 py-1.5 text-[12px] font-medium tracking-[0.01em] hover:text-[#D7191F] transition-colors cursor-pointer"
           >
             <User className="w-4 h-4 stroke-[1.6]" />
-            <span className="hidden lg:inline">{isAr ? 'حسابي' : 'Sign In'}</span>
+            <span className="hidden xl:inline">{isAr ? 'حسابي' : 'Sign In'}</span>
           </button>
 
+          {/* Shopping Bag */}
           <button
             type="button"
             onClick={onOpenCart}
@@ -234,7 +281,7 @@ export const VanceHeader: React.FC<VanceHeaderProps> = ({
             className="relative inline-flex items-center gap-1.5 py-1.5 text-[12px] font-medium tracking-[0.01em] hover:text-[#D7191F] transition-colors cursor-pointer"
           >
             <ShoppingBag className="w-4 h-4 stroke-[1.6]" />
-            <span className="hidden lg:inline">{isAr ? 'الحقيبة' : 'Bag'}</span>
+            <span className="hidden xl:inline">{isAr ? 'الحقيبة' : 'Bag'}</span>
             {cartCount > 0 && (
               <span className="min-w-[16px] h-[16px] px-1 rounded-full bg-[#D7191F] text-white text-[9px] font-semibold flex items-center justify-center tabular-nums">
                 {cartCount}

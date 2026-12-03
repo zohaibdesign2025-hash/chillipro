@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Search, X, ArrowLeft, ArrowRight } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { Product, CurrencyConfig, formatPrice, CollectionCategory } from '../../data/catalog';
 import { VANCE_PRODUCT_META, getVanceProductImageProps } from '../../data/vanceCatalog';
 
@@ -8,7 +8,7 @@ interface VanceSearchDrawerProps {
   open: boolean;
   lang?: 'en' | 'ar';
   products: Product[];
-  recentlyViewedIds: string[];
+  recentlyViewedIds?: string[];
   currency: CurrencyConfig;
   onClose: () => void;
   onSelectProduct: (product: Product) => void;
@@ -20,14 +20,12 @@ const TRENDING_QUERIES = [
   'Mabooch',
   'Spices',
   'Achar',
-  'Lumi',
 ];
 
 export const VanceSearchDrawer: React.FC<VanceSearchDrawerProps> = ({
   open,
   lang = 'en',
   products,
-  recentlyViewedIds,
   currency,
   onClose,
   onSelectProduct,
@@ -35,8 +33,6 @@ export const VanceSearchDrawer: React.FC<VanceSearchDrawerProps> = ({
 }) => {
   const isAr = lang === 'ar';
   const [query, setQuery] = useState('');
-  const [activeTab, setActiveTab] = useState<'popular' | 'recent'>('popular');
-  const [carouselOffset, setCarouselOffset] = useState(0);
 
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -55,26 +51,6 @@ export const VanceSearchDrawer: React.FC<VanceSearchDrawerProps> = ({
       );
     });
   }, [products, normalizedQuery, query]);
-
-  const tabProducts = useMemo(() => {
-    if (activeTab === 'recent') {
-      const matched = recentlyViewedIds
-        .map((id) => products.find((p) => p.id === id))
-        .filter((p): p is Product => Boolean(p));
-      if (matched.length > 0) return matched;
-    }
-    return [
-      products.find((p) => p.id === 'dc-lumi'),
-      products.find((p) => p.id === 'dc-toot-bahrini'),
-      products.find((p) => p.id === 'dc-mango-tango'),
-      products.find((p) => p.id === 'dc-red-habanero'),
-      products.find((p) => p.id === 'dc-wanaseh'),
-      products.find((p) => p.id === 'dc-maabooch-shagra'),
-    ].filter((p): p is Product => Boolean(p));
-  }, [activeTab, products, recentlyViewedIds]);
-
-  const maxOffset = Math.max(0, tabProducts.length - 3);
-  const visibleSlice = tabProducts.slice(carouselOffset, carouselOffset + 3);
 
   const handleTrendingClick = (term: string) => {
     if (term === 'Hot Sauces') {
@@ -205,130 +181,25 @@ export const VanceSearchDrawer: React.FC<VanceSearchDrawerProps> = ({
                   )}
                 </div>
               ) : (
-                <>
-                  {/* Trending Quick Searches */}
-                  <div className="pt-6 pb-8">
-                    <h3 className="text-[12px] font-semibold text-[#111111] mb-4">
-                      {isAr ? 'الأكثر بحثاً' : 'Trending'}
-                    </h3>
-                    <ul className="space-y-3.5">
-                      {TRENDING_QUERIES.map((term) => (
-                        <li key={term}>
-                          <button
-                            type="button"
-                            onClick={() => handleTrendingClick(term)}
-                            className="text-[13px] text-[#111111] hover:underline underline-offset-4 cursor-pointer"
-                          >
-                            {term}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* Popular Products / Recently Viewed Tabs */}
-                  <div className="pt-2">
-                    <div className="flex items-center gap-6 border-b border-[#EBEBEB] pb-2.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActiveTab('popular');
-                          setCarouselOffset(0);
-                        }}
-                        className={`text-[12px] pb-2.5 -mb-[11px] border-b-2 transition-colors cursor-pointer ${
-                          activeTab === 'popular'
-                            ? 'border-[#111111] font-semibold text-[#111111]'
-                            : 'border-transparent text-[#666666] hover:text-[#111111]'
-                        }`}
-                      >
-                        {isAr ? 'الأكثر طلباً' : 'Best Sellers'}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActiveTab('recent');
-                          setCarouselOffset(0);
-                        }}
-                        className={`text-[12px] pb-2.5 -mb-[11px] border-b-2 transition-colors cursor-pointer ${
-                          activeTab === 'recent'
-                            ? 'border-[#111111] font-semibold text-[#111111]'
-                            : 'border-transparent text-[#666666] hover:text-[#111111]'
-                        }`}
-                      >
-                        {isAr ? 'شاهدت مؤخراً' : 'Recently Viewed'}
-                      </button>
-                    </div>
-
-                    {/* Horizontal 3-up Mini Strip */}
-                    <AnimatePresence mode="wait" initial={false}>
-                      <motion.div
-                        key={`${activeTab}-${carouselOffset}`}
-                        initial={{ opacity: 0, x: 16 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -16 }}
-                        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                        className="mt-4 grid grid-cols-3 gap-2"
-                      >
-                        {visibleSlice.map((product) => {
-                          const imgProps = getVanceProductImageProps(product.id, product.image);
-                          return (
-                            <button
-                              key={product.id}
-                              type="button"
-                              onClick={() => {
-                                onClose();
-                                onSelectProduct(product);
-                              }}
-                              className="text-left group cursor-pointer"
-                            >
-                              <div className="aspect-[3/4] bg-[#F5F5F5] overflow-hidden">
-                                <img
-                                  src={product.image}
-                                  alt={product.name}
-                                  style={imgProps.style}
-                                  className={`w-full h-full transition-transform duration-300 group-hover:scale-105 ${imgProps.className}`}
-                                />
-                              </div>
-                              <p className="mt-2 text-[11px] font-semibold text-[#111111] truncate">
-                                {product.name}
-                              </p>
-                              <p className="text-[11px] text-[#333333] tabular-nums">
-                                {formatPrice(product.priceUsd, currency, false)}
-                              </p>
-                            </button>
-                          );
-                        })}
-                      </motion.div>
-                    </AnimatePresence>
-
-                    {/* Modern Circular Slider Navigation Arrows */}
-                    <div className="mt-4 flex items-center justify-end gap-2">
-                      <motion.button
-                        type="button"
-                        aria-label="Previous suggestions"
-                        whileHover={carouselOffset > 0 ? { scale: 1.07 } : undefined}
-                        whileTap={carouselOffset > 0 ? { scale: 0.92 } : undefined}
-                        disabled={carouselOffset === 0}
-                        onClick={() => setCarouselOffset((prev) => Math.max(0, prev - 1))}
-                        className="w-8 h-8 rounded-full border border-[#E5E5E5] bg-white text-[#111111] hover:bg-[#111111] hover:text-white hover:border-[#111111] disabled:opacity-35 disabled:hover:bg-white disabled:hover:text-[#111111] disabled:hover:border-[#E5E5E5] flex items-center justify-center transition-colors cursor-pointer disabled:cursor-default"
-                      >
-                        <ArrowLeft className={`w-3.5 h-3.5 stroke-[1.75] ${isAr ? 'rotate-180' : ''}`} />
-                      </motion.button>
-                      <motion.button
-                        type="button"
-                        aria-label="Next suggestions"
-                        whileHover={carouselOffset < maxOffset ? { scale: 1.07 } : undefined}
-                        whileTap={carouselOffset < maxOffset ? { scale: 0.92 } : undefined}
-                        disabled={carouselOffset >= maxOffset}
-                        onClick={() => setCarouselOffset((prev) => Math.min(maxOffset, prev + 1))}
-                        className="w-8 h-8 rounded-full border border-[#E5E5E5] bg-white text-[#111111] hover:bg-[#111111] hover:text-white hover:border-[#111111] disabled:opacity-35 disabled:hover:bg-white disabled:hover:text-[#111111] disabled:hover:border-[#E5E5E5] flex items-center justify-center transition-colors cursor-pointer disabled:cursor-default"
-                      >
-                        <ArrowRight className={`w-3.5 h-3.5 stroke-[1.75] ${isAr ? 'rotate-180' : ''}`} />
-                      </motion.button>
-                    </div>
-                  </div>
-                </>
+                /* Trending Quick Searches */
+                <div className="pt-6 pb-8">
+                  <h3 className="text-[12px] font-semibold text-[#111111] mb-4">
+                    {isAr ? 'الأكثر بحثاً' : 'Trending'}
+                  </h3>
+                  <ul className="space-y-3.5">
+                    {TRENDING_QUERIES.map((term) => (
+                      <li key={term}>
+                        <button
+                          type="button"
+                          onClick={() => handleTrendingClick(term)}
+                          className="text-[13px] text-[#111111] hover:underline underline-offset-4 cursor-pointer"
+                        >
+                          {term}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
             </div>
           </motion.aside>

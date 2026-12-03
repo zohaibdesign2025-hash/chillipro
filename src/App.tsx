@@ -398,7 +398,6 @@ export function App() {
               VANCE_PRODUCT_META[p.id]?.intensity || 'Hot'
             )
           }
-          onOpenAppointment={() => setActiveInfoModal('trade')}
         />
 
         <VanceSearchDrawer

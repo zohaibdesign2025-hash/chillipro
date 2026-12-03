@@ -16,10 +16,23 @@ import {
   CollectionCategory,
 } from '../../data/catalog';
 import { VANCE_EDITORIAL_VISUALS } from '../../data/vanceVisuals';
-import { VANCE_PRODUCT_META } from '../../data/vanceCatalog';
+import { VANCE_PRODUCT_META, VanceFilterCategory } from '../../data/vanceCatalog';
 import { VanceProductCard } from './VanceProductCard';
 import { VanceAboutSection } from './VanceAboutSection';
 import { VanceFooter } from './VanceFooter';
+import { renderVanceCategoryIcon } from './VanceCategoryIcons';
+
+const SECTION_CATEGORY_TABS: Array<{
+  key: VanceFilterCategory;
+  labelEn: string;
+  labelAr: string;
+  collectionCat: CollectionCategory;
+}> = [
+  { key: 'Hot Sauces', labelEn: 'Hot Sauces', labelAr: 'الصلصات الحارة', collectionCat: 'Loungers & Daybeds' },
+  { key: 'Mabooch', labelEn: 'Mabooch', labelAr: 'المعبوج', collectionCat: 'Ottomans & footstools' },
+  { key: 'Spices', labelEn: 'Spices', labelAr: 'التوابل', collectionCat: 'Side Tables' },
+  { key: 'Achar', labelEn: 'Achar', labelAr: 'الأجار', collectionCat: 'Outdoor lounge chairs' },
+];
 
 interface VanceHomePageProps {
   products: Product[];
@@ -188,8 +201,10 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
   const [heroDir, setHeroDir] = useState(1);
   const [heroPlaying, setHeroPlaying] = useState(true);
   const [heroHovered, setHeroHovered] = useState(false);
+  const [featuredTab, setFeaturedTab] = useState<VanceFilterCategory | null>(null);
   const [seasonalIdx, setSeasonalIdx] = useState(0);
   const [seasonalDir, setSeasonalDir] = useState(1);
+  const [bestTab, setBestTab] = useState<VanceFilterCategory | null>(null);
   const [bestIdx, setBestIdx] = useState(0);
   const [bestDir, setBestDir] = useState(1);
 
@@ -222,9 +237,11 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
 
   const activeSlide = HERO_SLIDES[heroIdx];
 
-  const featuredProducts = products
-    .filter((p) => VANCE_PRODUCT_META[p.id]?.isFeatured)
-    .slice(0, 4);
+  const featuredProducts = (
+    featuredTab
+      ? products.filter((p) => VANCE_PRODUCT_META[p.id]?.filterCategory === featuredTab)
+      : products.filter((p) => VANCE_PRODUCT_META[p.id]?.isFeatured)
+  ).slice(0, 4);
 
   const seasonalIds = ['dc-lumi', 'dc-toot-bahrini', 'dc-mango-tango', 'dc-tamr-hindi'];
   const seasonalProducts = seasonalIds
@@ -233,9 +250,11 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
   const activeSeasonalProduct =
     seasonalProducts[seasonalIdx % Math.max(1, seasonalProducts.length)] || products[0];
 
-  const bestSellerProducts = products
-    .filter((p) => VANCE_PRODUCT_META[p.id]?.isBestSeller)
-    .slice(0, 8);
+  const bestSellerProducts = (
+    bestTab
+      ? products.filter((p) => VANCE_PRODUCT_META[p.id]?.filterCategory === bestTab)
+      : products.filter((p) => VANCE_PRODUCT_META[p.id]?.isBestSeller)
+  ).slice(0, 8);
 
   const bestSellerSlides: Product[][] = [];
   for (let i = 0; i < bestSellerProducts.length; i += 4) {
@@ -523,7 +542,7 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.5, ease: HERO_EASE }}
-          className="px-4 md:px-7 flex items-end justify-between gap-4 mb-4 sm:mb-5"
+          className="px-4 md:px-7 flex items-end justify-between gap-4 mb-3"
         >
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#D7191F]">
@@ -535,35 +554,85 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
           </div>
           <button
             type="button"
-            onClick={() => onSelectCollection('All')}
+            onClick={() => {
+              const matched = SECTION_CATEGORY_TABS.find((t) => t.key === featuredTab);
+              onSelectCollection(matched ? matched.collectionCat : 'All');
+            }}
             className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#141010] underline decoration-[#D7191F] decoration-2 underline-offset-4 hover:text-[#D7191F] transition-colors cursor-pointer shrink-0"
           >
             {isAr ? 'عرض الكل' : 'VIEW ALL'}
           </button>
         </motion.div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-1 bg-white px-1.5 sm:px-0.5">
-          {featuredProducts.map((item, idx) => (
-            <motion.div
-              key={item.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.48, delay: idx * 0.07, ease: HERO_EASE }}
-            >
-              <VanceProductCard
-                product={item}
-                currency={currency}
-                lang={lang}
-                isSaved={savedIds.includes(item.id)}
-                onToggleSave={onToggleSave}
-                onSelectProduct={onSelectProduct}
-                onAddToCart={onAddToCart}
-                onExpressCheckout={onExpressCheckout}
-              />
-            </motion.div>
-          ))}
+        {/* Four Modern Individual Category Tab Buttons with Icons Directly Below Featured Products Heading */}
+        <div
+          role="tablist"
+          aria-label="Featured product categories"
+          className="px-4 md:px-7 pb-4 mb-4 sm:mb-5 border-b border-[#F3F1F1] flex flex-wrap items-center gap-2 sm:gap-2.5"
+        >
+          {SECTION_CATEGORY_TABS.map((tab) => {
+            const isActive = featuredTab === tab.key;
+            return (
+              <motion.button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                whileHover={{ y: -1.5 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+                onClick={() => setFeaturedTab(isActive ? null : tab.key)}
+                className={`group inline-flex items-center gap-2 sm:gap-2.5 pl-1.5 pr-3.5 sm:pl-2 sm:pr-4 py-1.5 rounded-lg border text-[12px] sm:text-[13px] tracking-[0.01em] transition-all duration-200 cursor-pointer ${
+                  isActive
+                    ? 'bg-[#141010] text-white border-[#141010] font-semibold shadow-[0_6px_16px_-4px_rgba(20,16,16,0.28)]'
+                    : 'bg-[#FAF9F9] text-[#141010] border-[#E7E3E3] hover:bg-white hover:border-[#141010]/30 hover:shadow-[0_4px_12px_-2px_rgba(20,16,16,0.08)] font-medium'
+                }`}
+              >
+                <span
+                  className={`w-6 h-6 sm:w-7 sm:h-7 rounded-md flex items-center justify-center transition-colors duration-200 shrink-0 ${
+                    isActive
+                      ? 'bg-[#D7191F] text-white'
+                      : 'bg-[#FDECEC] text-[#D7191F] group-hover:bg-[#D7191F] group-hover:text-white'
+                  }`}
+                >
+                  {renderVanceCategoryIcon(tab.key)}
+                </span>
+                <span>{isAr ? tab.labelAr : tab.labelEn}</span>
+              </motion.button>
+            );
+          })}
         </div>
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={featuredTab || 'default-featured'}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.28, ease: HERO_EASE }}
+            className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-1 bg-white px-1.5 sm:px-0.5"
+          >
+            {featuredProducts.map((item, idx) => (
+              <motion.div
+                key={item.id}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.36, delay: idx * 0.05, ease: HERO_EASE }}
+              >
+                <VanceProductCard
+                  product={item}
+                  currency={currency}
+                  lang={lang}
+                  isSaved={savedIds.includes(item.id)}
+                  onToggleSave={onToggleSave}
+                  onSelectProduct={onSelectProduct}
+                  onAddToCart={onAddToCart}
+                  onExpressCheckout={onExpressCheckout}
+                />
+              </motion.div>
+            ))}
+          </motion.div>
+        </AnimatePresence>
       </section>
 
       {/* 4. Original 50/50 Editorial Split Row 1: HOT SAUCES (15 Items) / ACHAR */}
@@ -578,8 +647,8 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
           className="relative aspect-[4/4.2] md:aspect-[4/5] w-full overflow-hidden bg-[#FFF8F2] group text-left cursor-pointer"
         >
           <img
-            src={VANCE_EDITORIAL_VISUALS.edHotSaucesFort}
-            alt="Hot Sauces — 15 Items"
+            src={VANCE_EDITORIAL_VISUALS.edShopHotSauces}
+            alt="Dr. Chilli Hot Sauces — Mild Sauce Courtyard Display (15 Items)"
             className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
           />
           <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#141010]/75 to-transparent transition-opacity duration-300" />
@@ -599,8 +668,8 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
           className="relative aspect-[4/4.2] md:aspect-[4/5] w-full overflow-hidden bg-[#FFFFFF] group text-left cursor-pointer"
         >
           <img
-            src={VANCE_EDITORIAL_VISUALS.edChiliOlives}
-            alt="Dr. Chilli Achar — Wanaseh Chili Olives & Pickles"
+            src={VANCE_EDITORIAL_VISUALS.edShopAchar}
+            alt="Dr. Chilli Achar — Spicy Chili Olive Jar Duo"
             className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
           />
           <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#141010]/70 to-transparent" />
@@ -611,8 +680,53 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
         </motion.button>
       </section>
 
-      {/* 5. Original 50/50 Row 2: Seasonal Products (Single Product Slider) + Extreme/Madness Collection */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-0 items-stretch">
+      {/* 5. 50/50 Editorial Split Row 2: MABOOCH / SPICES (Directly below Hot Sauces & Shop Achar) */}
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-0 pt-1 md:pt-0">
+        <motion.button
+          type="button"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.6, ease: HERO_EASE }}
+          onClick={() => onSelectCollection('Ottomans & footstools')}
+          className="relative aspect-[4/4.2] md:aspect-[4/5] w-full overflow-hidden bg-[#F7F6F5] group text-left cursor-pointer"
+        >
+          <img
+            src={VANCE_EDITORIAL_VISUALS.edShopMabooch}
+            alt="Dr. Chilli Mabooch — Wanasah, Ala Kyfik & Maabooch Shagra Trio"
+            className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+          />
+          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#141010]/75 to-transparent" />
+          <span className="absolute bottom-5 start-5 md:bottom-7 md:start-7 text-white text-[11px] font-semibold uppercase tracking-[0.08em] underline decoration-[#D7191F] decoration-2 underline-offset-4 inline-flex items-center gap-1.5 group-hover:translate-x-1 transition-transform duration-300">
+            {isAr ? 'تسوّق المعبوج' : 'SHOP MABOOCH'}
+            <ArrowUpRight className="w-3.5 h-3.5 opacity-80 group-hover:opacity-100" />
+          </span>
+        </motion.button>
+
+        <motion.button
+          type="button"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.6, delay: 0.1, ease: HERO_EASE }}
+          onClick={() => onSelectCollection('Side Tables')}
+          className="relative aspect-[4/4.2] md:aspect-[4/5] w-full overflow-hidden bg-[#FFFFFF] group text-left cursor-pointer"
+        >
+          <img
+            src={VANCE_EDITORIAL_VISUALS.edShopSpices}
+            alt="Dr. Chilli Spices — Artisanal Chilli, Garlic & Spice Kitchen Display"
+            className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+          />
+          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#141010]/70 to-transparent" />
+          <span className="absolute bottom-5 start-5 md:bottom-7 md:start-7 text-white text-[11px] font-semibold uppercase tracking-[0.08em] underline decoration-[#C9A24B] decoration-2 underline-offset-4 inline-flex items-center gap-1.5 group-hover:translate-x-1 transition-transform duration-300">
+            {isAr ? 'تسوّق التوابل والبهارات' : 'SHOP SPICES'}
+            <ArrowUpRight className="w-3.5 h-3.5 opacity-80 group-hover:opacity-100" />
+          </span>
+        </motion.button>
+      </section>
+
+      {/* 6. 50/50 Center Split Row: Seasonal Products (Single Product Slider) + Extreme/Madness Collection */}
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-0 items-stretch pt-1 md:pt-0">
         {/* Left: Centered Seasonal Products Single-Product Slider */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -805,51 +919,6 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
         </motion.button>
       </section>
 
-      {/* 6. Original 50/50 Editorial Split Row 3: MABOOCH / SPICES */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-0 pt-1 md:pt-0">
-        <motion.button
-          type="button"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.6, ease: HERO_EASE }}
-          onClick={() => onSelectCollection('Ottomans & footstools')}
-          className="relative aspect-[4/4.2] md:aspect-[4/5] w-full overflow-hidden bg-[#9E0F14] group text-left cursor-pointer"
-        >
-          <img
-            src={VANCE_EDITORIAL_VISUALS.realJarsLineup}
-            alt="Dr. Chilli Mabooch — Maabooch Shagra, Ala Kyfik & Green Mabooch"
-            className="w-full h-full object-cover object-center scale-[1.22] transition-transform duration-700 ease-out group-hover:scale-[1.27]"
-          />
-          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#141010]/75 to-transparent" />
-          <span className="absolute bottom-5 start-5 md:bottom-7 md:start-7 text-white text-[11px] font-semibold uppercase tracking-[0.08em] underline decoration-[#D7191F] decoration-2 underline-offset-4 inline-flex items-center gap-1.5 group-hover:translate-x-1 transition-transform duration-300">
-            {isAr ? 'تسوّق المعبوج' : 'SHOP MABOOCH'}
-            <ArrowUpRight className="w-3.5 h-3.5 opacity-80 group-hover:opacity-100" />
-          </span>
-        </motion.button>
-
-        <motion.button
-          type="button"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.6, delay: 0.1, ease: HERO_EASE }}
-          onClick={() => onSelectCollection('Side Tables')}
-          className="relative aspect-[4/4.2] md:aspect-[4/5] w-full overflow-hidden bg-[#FFFFFF] group text-left cursor-pointer"
-        >
-          <img
-            src={VANCE_EDITORIAL_VISUALS.edMildHotKitchen}
-            alt="Dr. Chilli Spices — Crushed Flakes, Shagra Powder & BBQ Rubs"
-            className="w-full h-full object-cover object-bottom transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-          />
-          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#141010]/70 to-transparent" />
-          <span className="absolute bottom-5 start-5 md:bottom-7 md:start-7 text-white text-[11px] font-semibold uppercase tracking-[0.08em] underline decoration-[#C9A24B] decoration-2 underline-offset-4 inline-flex items-center gap-1.5 group-hover:translate-x-1 transition-transform duration-300">
-            {isAr ? 'تسوّق التوابل والبهارات' : 'SHOP SPICES'}
-            <ArrowUpRight className="w-3.5 h-3.5 opacity-80 group-hover:opacity-100" />
-          </span>
-        </motion.button>
-      </section>
-
       {/* 6B. Best Sellers 4-Column Slider (Same Design as Featured Products) Before Instagram */}
       <section
         className="bg-[#FFFFFF] pt-7 sm:pt-9 pb-6 sm:pb-8 border-t border-[#EFEFEF]"
@@ -874,7 +943,7 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.5, ease: HERO_EASE }}
-          className="px-4 md:px-7 flex items-end justify-between gap-4 mb-4 sm:mb-5"
+          className="px-4 md:px-7 flex items-end justify-between gap-4 mb-3"
         >
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#D7191F]">
@@ -926,7 +995,10 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
 
             <button
               type="button"
-              onClick={() => onSelectCollection('All')}
+              onClick={() => {
+                const matched = SECTION_CATEGORY_TABS.find((t) => t.key === bestTab);
+                onSelectCollection(matched ? matched.collectionCat : 'All');
+              }}
               className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#141010] underline decoration-[#D7191F] decoration-2 underline-offset-4 hover:text-[#D7191F] transition-colors cursor-pointer"
             >
               {isAr ? 'عرض الكل' : 'VIEW ALL'}
@@ -934,10 +1006,53 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
           </div>
         </motion.div>
 
+        {/* Four Modern Individual Category Tab Buttons with Icons Directly Below Best Sellers Heading */}
+        <div
+          role="tablist"
+          aria-label="Best seller categories"
+          className="px-4 md:px-7 pb-4 mb-4 sm:mb-5 border-b border-[#F3F1F1] flex flex-wrap items-center gap-2 sm:gap-2.5"
+        >
+          {SECTION_CATEGORY_TABS.map((tab) => {
+            const isActive = bestTab === tab.key;
+            return (
+              <motion.button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                whileHover={{ y: -1.5 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+                onClick={() => {
+                  setBestTab(isActive ? null : tab.key);
+                  setBestIdx(0);
+                  setBestDir(1);
+                }}
+                className={`group inline-flex items-center gap-2 sm:gap-2.5 pl-1.5 pr-3.5 sm:pl-2 sm:pr-4 py-1.5 rounded-lg border text-[12px] sm:text-[13px] tracking-[0.01em] transition-all duration-200 cursor-pointer ${
+                  isActive
+                    ? 'bg-[#141010] text-white border-[#141010] font-semibold shadow-[0_6px_16px_-4px_rgba(20,16,16,0.28)]'
+                    : 'bg-[#FAF9F9] text-[#141010] border-[#E7E3E3] hover:bg-white hover:border-[#141010]/30 hover:shadow-[0_4px_12px_-2px_rgba(20,16,16,0.08)] font-medium'
+                }`}
+              >
+                <span
+                  className={`w-6 h-6 sm:w-7 sm:h-7 rounded-md flex items-center justify-center transition-colors duration-200 shrink-0 ${
+                    isActive
+                      ? 'bg-[#D7191F] text-white'
+                      : 'bg-[#FDECEC] text-[#D7191F] group-hover:bg-[#D7191F] group-hover:text-white'
+                  }`}
+                >
+                  {renderVanceCategoryIcon(tab.key)}
+                </span>
+                <span>{isAr ? tab.labelAr : tab.labelEn}</span>
+              </motion.button>
+            );
+          })}
+        </div>
+
         <div className="overflow-hidden">
           <AnimatePresence mode="wait" custom={bestDir} initial={false}>
             <motion.div
-              key={bestIdx}
+              key={`${bestTab || 'all-best'}-${bestIdx}`}
               custom={bestDir}
               initial="enter"
               animate="center"
@@ -1018,6 +1133,7 @@ export const VanceHomePage: React.FC<VanceHomePageProps> = ({
             })}
           </div>
         )}
+
       </section>
 
       {/* 7. Instagram Community Section (@dr.chilli.bh) */}

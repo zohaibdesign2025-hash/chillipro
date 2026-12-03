@@ -9,48 +9,55 @@ interface VanceFooterProps {
   onOpenModal: (modal: 'trade' | 'account' | 'materials') => void;
 }
 
-const FOOTER_COLUMNS = [
+interface FooterLinkItem {
+  en: string;
+  ar: string;
+  cat?: CollectionCategory;
+  modal?: 'trade' | 'account' | 'materials';
+  scrollToAbout?: boolean;
+}
+
+const FOOTER_COLUMNS: Array<{
+  headingEn: string;
+  headingAr: string;
+  links: FooterLinkItem[];
+}> = [
   {
     headingEn: 'SHOP',
     headingAr: 'تسوّق',
     links: [
-      { en: 'Hot Sauces (15)', ar: 'الصلصات الحارة (١٥)', cat: 'Loungers & Daybeds' as CollectionCategory },
-      { en: 'Mabooch', ar: 'المعبوج', cat: 'Ottomans & footstools' as CollectionCategory },
-      { en: 'Spices', ar: 'التوابل والبهارات', cat: 'Side Tables' as CollectionCategory },
-      { en: 'Achar', ar: 'الأجار والمخللات', cat: 'Outdoor lounge chairs' as CollectionCategory },
-      { en: 'All Products', ar: 'جميع المنتجات', cat: 'All' as CollectionCategory },
+      { en: 'Hot Sauces (15)', ar: 'الصلصات الحارة (١٥)', cat: 'Loungers & Daybeds' },
+      { en: 'Mabooch', ar: 'المعبوج', cat: 'Ottomans & footstools' },
+      { en: 'Spices', ar: 'التوابل والبهارات', cat: 'Side Tables' },
+      { en: 'Achar', ar: 'الأجار والمخللات', cat: 'Outdoor lounge chairs' },
     ],
   },
   {
     headingEn: 'INTENSITY',
     headingAr: 'درجات الحرارة',
     links: [
-      { en: 'Mild — Flavor First', ar: 'معتدل — النكهة أولاً', cat: 'Hammocks' as CollectionCategory },
-      { en: 'Hot — Classic Kick', ar: 'حار — حرارة متوازنة', cat: 'Loungers & Daybeds' as CollectionCategory },
-      { en: 'Extreme & Madness', ar: 'حار جداً وجنوني', cat: 'Bean bags' as CollectionCategory },
-      { en: 'Recipes & Pairings', ar: 'وصفات وتقديم', modal: 'materials' as const },
+      { en: 'Mild — Flavor First', ar: 'معتدل — النكهة أولاً', cat: 'Hammocks' },
+      { en: 'Hot — Classic Kick', ar: 'حار — حرارة متوازنة', cat: 'Loungers & Daybeds' },
+      { en: 'Extreme & Madness', ar: 'حار جداً وجنوني', cat: 'Bean bags' },
+      { en: 'Recipes & Pairings', ar: 'وصفات وتقديم', modal: 'materials' },
     ],
   },
   {
     headingEn: 'COMPANY',
     headingAr: 'عن د. تشيلي',
     links: [
-      { en: 'Our Story', ar: 'قصتنا', modal: 'materials' as const },
-      { en: 'Small-Batch Craft', ar: 'صناعة يدوية محدودة', modal: 'materials' as const },
-      { en: 'Bahrain Stockists', ar: 'مواقعنا في البحرين', modal: 'trade' as const },
-      { en: 'Contact Us', ar: 'تواصل معنا', modal: 'trade' as const },
-      { en: 'Restaurant & Wholesale', ar: 'توريد المطاعم', modal: 'trade' as const },
+      { en: 'About Us', ar: 'من نحن', scrollToAbout: true, modal: 'materials' },
+      { en: 'Our Story', ar: 'قصتنا', modal: 'materials' },
+      { en: 'Contact Us', ar: 'تواصل معنا', modal: 'trade' },
     ],
   },
   {
     headingEn: 'SUPPORT',
     headingAr: 'الدعم',
     links: [
-      { en: 'Bahrain Delivery', ar: 'التوصيل في البحرين', modal: 'account' as const },
-      { en: 'Check Order Status', ar: 'متابعة الطلب', modal: 'account' as const },
-      { en: 'FAQs', ar: 'الأسئلة الشائعة', modal: 'materials' as const },
-      { en: 'Terms & Conditions', ar: 'الشروط والأحكام', cat: 'All' as CollectionCategory },
-      { en: 'Privacy Policy', ar: 'سياسة الخصوصية', cat: 'All' as CollectionCategory },
+      { en: 'FAQs', ar: 'الأسئلة الشائعة', modal: 'materials' },
+      { en: 'Terms & Conditions', ar: 'الشروط والأحكام', cat: 'All' },
+      { en: 'Privacy Policy', ar: 'سياسة الخصوصية', cat: 'All' },
     ],
   },
 ];
@@ -71,6 +78,21 @@ export const VanceFooter: React.FC<VanceFooterProps> = ({
     if (!email.trim()) return;
     setSubscribed(true);
     setEmail('');
+  };
+
+  const handleFooterLinkClick = (item: FooterLinkItem) => {
+    if (item.scrollToAbout) {
+      const aboutEl = document.getElementById('about-dr-chilli');
+      if (aboutEl) {
+        aboutEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+    }
+    if (item.modal) {
+      onOpenModal(item.modal);
+      return;
+    }
+    onSelectCategory(item.cat || 'All');
   };
 
   return (
@@ -248,11 +270,7 @@ export const VanceFooter: React.FC<VanceFooterProps> = ({
                       <li key={item.en}>
                         <button
                           type="button"
-                          onClick={() =>
-                            'modal' in item && item.modal
-                              ? onOpenModal(item.modal)
-                              : onSelectCategory(item.cat || 'All')
-                          }
+                          onClick={() => handleFooterLinkClick(item)}
                           className="text-[11px] text-[#333333] hover:text-[#000000] hover:underline underline-offset-4 text-left cursor-pointer"
                         >
                           {isAr ? item.ar : item.en}
@@ -292,11 +310,7 @@ export const VanceFooter: React.FC<VanceFooterProps> = ({
                           <li key={item.en}>
                             <button
                               type="button"
-                              onClick={() =>
-                                'modal' in item && item.modal
-                                  ? onOpenModal(item.modal)
-                                  : onSelectCategory(item.cat || 'All')
-                              }
+                              onClick={() => handleFooterLinkClick(item)}
                               className="text-[12px] text-[#444444] hover:text-[#111111] text-left cursor-pointer"
                             >
                               {isAr ? item.ar : item.en}

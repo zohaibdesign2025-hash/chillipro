@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, ChevronRight, ChevronLeft, ArrowRight, MapPin } from 'lucide-react';
+import { X, ChevronRight, ChevronLeft, ArrowRight } from 'lucide-react';
 import {
   CollectionCategory,
   CurrencyConfig,
@@ -23,16 +23,15 @@ interface VanceMegaMenuDrawerProps {
   onClose: () => void;
   onNavigateCollection: (cat: CollectionCategory) => void;
   onSelectProduct: (product: Product) => void;
-  onOpenAppointment: () => void;
 }
 
-type MenuCategoryKey = 'all' | 'sauces' | 'mabooch' | 'spices' | 'achar';
+type MenuCategoryKey = 'sauces' | 'mabooch' | 'spices' | 'achar';
 
 interface RealCategoryDef {
   key: MenuCategoryKey;
   label: string;
   labelAr: string;
-  filterCategory?: VanceFilterCategory;
+  filterCategory: VanceFilterCategory;
   collectionCat: CollectionCategory;
 }
 
@@ -65,12 +64,6 @@ const REAL_CATEGORIES: RealCategoryDef[] = [
     filterCategory: 'Achar',
     collectionCat: 'Outdoor lounge chairs',
   },
-  {
-    key: 'all',
-    label: 'All Products',
-    labelAr: 'جميع المنتجات',
-    collectionCat: 'All',
-  },
 ];
 
 const INTENSITY_COLOR: Record<VanceIntensity, string> = {
@@ -88,7 +81,6 @@ export const VanceMegaMenuDrawer: React.FC<VanceMegaMenuDrawerProps> = ({
   onClose,
   onNavigateCollection,
   onSelectProduct,
-  onOpenAppointment,
 }) => {
   const isAr = lang === 'ar';
   const [activeKey, setActiveKey] = useState<MenuCategoryKey>('sauces');
@@ -96,7 +88,6 @@ export const VanceMegaMenuDrawer: React.FC<VanceMegaMenuDrawerProps> = ({
 
   const categoryCounts = useMemo(() => {
     const counts: Record<MenuCategoryKey, number> = {
-      all: products.length,
       sauces: 0,
       mabooch: 0,
       spices: 0,
@@ -226,27 +217,6 @@ export const VanceMegaMenuDrawer: React.FC<VanceMegaMenuDrawerProps> = ({
                     );
                   })}
                 </nav>
-              </div>
-
-              {/* Clean Real Store Info Footer */}
-              <div className="px-5 py-4 border-t border-[#EAEAEA] bg-[#FCFAFA]">
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleClose();
-                    onOpenAppointment();
-                  }}
-                  className="w-full flex items-center justify-between text-left text-[13px] font-medium text-[#141010] hover:text-[#D7191F] transition-colors cursor-pointer"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-[#D7191F] shrink-0" />
-                    <span>{isAr ? 'نقاط البيع في البحرين' : 'Bahrain Stockists'}</span>
-                  </span>
-                  <ChevronRight className={`w-4 h-4 ${isAr ? 'rotate-180' : ''}`} />
-                </button>
-                <p className="mt-2 text-[11px] text-[#7A7171]">
-                  {isAr ? 'للطلب السريع: ‎+973 37727227' : 'Direct Order: +973 37727227'}
-                </p>
               </div>
             </div>
 
