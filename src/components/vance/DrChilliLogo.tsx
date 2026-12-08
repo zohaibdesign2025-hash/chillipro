@@ -3,11 +3,13 @@ import { motion } from 'motion/react';
 
 interface DrChilliLogoProps {
   className?: string;
+  imgClassName?: string;
   invert?: boolean;
 }
 
 export const DrChilliLogo: React.FC<DrChilliLogoProps> = ({
   className = '',
+  imgClassName = 'h-[40px] sm:h-[46px] md:h-[50px]',
   invert = false,
 }) => {
   return (
@@ -24,7 +26,7 @@ export const DrChilliLogo: React.FC<DrChilliLogoProps> = ({
         }
         alt="Dr. Chilli — Spice Up Your Life"
         decoding="async"
-        className="h-[40px] sm:h-[46px] md:h-[50px] w-auto max-w-none object-contain bg-transparent block"
+        className={`${imgClassName} w-auto max-w-none object-contain bg-transparent block`}
       />
     </motion.span>
   );

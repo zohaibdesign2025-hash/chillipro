@@ -177,7 +177,7 @@ export const VanceHeader: React.FC<VanceHeaderProps> = ({
 
       {/* Main Editorial Navigation Bar */}
       <div
-        className={`h-[56px] md:h-[62px] px-3 sm:px-4 md:px-7 flex lg:grid lg:grid-cols-[1fr_auto_1fr] items-center justify-between gap-2 transition-all duration-300 bg-[#FFFFFF] text-[#141010] border-b border-[#EBEBEB] ${
+        className={`h-[64px] md:h-[74px] px-3 sm:px-4 md:px-7 flex lg:grid lg:grid-cols-[1fr_auto_1fr] items-center justify-between gap-2 transition-all duration-300 bg-[#FFFFFF] text-[#141010] border-b border-[#EBEBEB] ${
           isHomeOverlay && scrolled ? 'shadow-xs' : ''
         }`}
       >
@@ -221,7 +221,7 @@ export const VanceHeader: React.FC<VanceHeaderProps> = ({
           aria-label="Dr. Chilli home"
           className="hover:opacity-85 transition-opacity cursor-pointer shrink-0 justify-self-center flex items-center justify-center bg-transparent"
         >
-          <DrChilliLogo className="[&_img]:h-[38px] sm:[&_img]:h-[44px] md:[&_img]:h-[48px]" />
+          <DrChilliLogo imgClassName="h-[48px] sm:h-[56px] md:h-[62px]" />
         </button>
 
         {/* Right Utility Area: Search Bar -> Wishlist -> Sign In -> Bag -> Arabic Toggle */}
