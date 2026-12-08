@@ -1,7 +1,7 @@
 import React, { useId, useState } from 'react';
 import { ChevronRight, Plus, Minus } from 'lucide-react';
 import { CollectionCategory } from '../../data/catalog';
-import { DrChilliMonogram } from './DrChilliLogo';
+import { DrChilliLogo } from './DrChilliLogo';
 
 interface VanceFooterProps {
   lang?: 'en' | 'ar';
@@ -99,8 +99,11 @@ export const VanceFooter: React.FC<VanceFooterProps> = ({
     <footer className="bg-[#FFFFFF] text-[#111111] border-t border-[#E8E8E8]">
       <div className="max-w-[1440px] mx-auto px-5 md:px-9 pt-10 pb-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-10">
-          {/* Left Newsletter + Social Column */}
+          {/* Left Logo + Newsletter + Social Column */}
           <div className="lg:col-span-5 max-w-[390px] space-y-4">
+            <div className="bg-transparent">
+              <DrChilliLogo className="[&_img]:h-[46px] sm:[&_img]:h-[54px]" />
+            </div>
             <h3 className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#111111]">
               {isAr ? 'احصل على جرعتك اليومية من الحرارة' : 'GET YOUR DAILY DOSE OF HEAT'}
             </h3>
@@ -344,10 +347,10 @@ export const VanceFooter: React.FC<VanceFooterProps> = ({
                 : '© 2026 Dr. Chilli · Spice Up Your Life'}
             </span>
             <span
-              aria-label="Dr. Chilli Heartbeat Chilli Mark"
-              className="inline-flex items-center justify-center text-[#111111]"
+              aria-label="Dr. Chilli Brand Mark"
+              className="inline-flex items-center justify-center bg-transparent"
             >
-              <DrChilliMonogram className="w-8 h-5" />
+              <DrChilliLogo className="[&_img]:h-[28px] sm:[&_img]:h-[32px]" />
             </span>
           </div>
         </div>

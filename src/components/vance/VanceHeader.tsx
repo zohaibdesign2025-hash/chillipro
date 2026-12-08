@@ -214,14 +214,14 @@ export const VanceHeader: React.FC<VanceHeaderProps> = ({
           </nav>
         </div>
 
-        {/* Center Brand Wordmark: Dr. Chilli Handwritten Script + ECG Heartbeat + Red Chilli */}
+        {/* Center Brand Logo: Transparent Dr. Chilli Wordmark & Chilli Mark */}
         <button
           type="button"
           onClick={onNavigateHome}
           aria-label="Dr. Chilli home"
-          className="hover:opacity-85 transition-opacity cursor-pointer scale-[0.86] sm:scale-100 origin-center shrink-0 justify-self-center"
+          className="hover:opacity-85 transition-opacity cursor-pointer shrink-0 justify-self-center flex items-center justify-center bg-transparent"
         >
-          <DrChilliLogo />
+          <DrChilliLogo className="[&_img]:h-[38px] sm:[&_img]:h-[44px] md:[&_img]:h-[48px]" />
         </button>
 
         {/* Right Utility Area: Search Bar -> Wishlist -> Sign In -> Bag -> Arabic Toggle */}

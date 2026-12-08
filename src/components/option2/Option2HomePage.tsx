@@ -142,9 +142,18 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
   const [bestTab, setBestTab] = useState<VanceFilterCategory | null>(null);
   const [bestIdx, setBestIdx] = useState(0);
 
+  const aboutTouchX = useRef<number | null>(null);
+  const seasonalTouchX = useRef<number | null>(null);
+  const categoryScrollRef = useRef<HTMLDivElement | null>(null);
   const featuredScrollRef = useRef<HTMLDivElement | null>(null);
+  const bestScrollRef = useRef<HTMLDivElement | null>(null);
+
   const [sliderThumbPct, setSliderThumbPct] = useState(40);
   const [sliderOffsetPct, setSliderOffsetPct] = useState(0);
+  const [bestThumbPct, setBestThumbPct] = useState(45);
+  const [bestOffsetPct, setBestOffsetPct] = useState(0);
+  const [catThumbPct, setCatThumbPct] = useState(55);
+  const [catOffsetPct, setCatOffsetPct] = useState(0);
 
   const aboutShowcasePhotos = [
     {
@@ -191,43 +200,91 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
     ? products.filter((p) => VANCE_PRODUCT_META[p.id]?.filterCategory === featuredTab)
     : products.filter((p) => VANCE_PRODUCT_META[p.id]?.isFeatured);
 
+  const computeScrollProgress = useCallback(
+    (
+      el: HTMLDivElement | null,
+      setThumb: (v: number) => void,
+      setOffset: (v: number) => void
+    ) => {
+      if (!el) return;
+      const { scrollLeft, scrollWidth, clientWidth } = el;
+      if (scrollWidth <= clientWidth + 2) {
+        setThumb(100);
+        setOffset(0);
+        return;
+      }
+      const thumb = Math.max(20, Math.min(100, (clientWidth / scrollWidth) * 100));
+      const maxScroll = scrollWidth - clientWidth;
+      const rawProgress = Math.abs(scrollLeft) / maxScroll;
+      const clamped = Math.max(0, Math.min(1, rawProgress));
+      setThumb(thumb);
+      setOffset(clamped * (100 - thumb));
+    },
+    []
+  );
+
+  const syncCategoryBar = useCallback(() => {
+    computeScrollProgress(categoryScrollRef.current, setCatThumbPct, setCatOffsetPct);
+  }, [computeScrollProgress]);
+
   const syncSliderBar = useCallback(() => {
-    const el = featuredScrollRef.current;
-    if (!el) return;
-    const { scrollLeft, scrollWidth, clientWidth } = el;
-    if (scrollWidth <= clientWidth + 2) {
-      setSliderThumbPct(100);
-      setSliderOffsetPct(0);
-      return;
-    }
-    const thumb = Math.max(18, Math.min(100, (clientWidth / scrollWidth) * 100));
-    const maxScroll = scrollWidth - clientWidth;
-    const rawProgress = Math.abs(scrollLeft) / maxScroll;
-    const clamped = Math.max(0, Math.min(1, rawProgress));
-    setSliderThumbPct(thumb);
-    setSliderOffsetPct(clamped * (100 - thumb));
-  }, []);
+    computeScrollProgress(featuredScrollRef.current, setSliderThumbPct, setSliderOffsetPct);
+  }, [computeScrollProgress]);
+
+  const syncBestBar = useCallback(() => {
+    computeScrollProgress(bestScrollRef.current, setBestThumbPct, setBestOffsetPct);
+  }, [computeScrollProgress]);
+
+  useEffect(() => {
+    const syncAll = () => {
+      syncCategoryBar();
+      syncSliderBar();
+      syncBestBar();
+    };
+    const timer = window.setTimeout(syncAll, 60);
+    window.addEventListener('resize', syncAll);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('resize', syncAll);
+    };
+  }, [syncCategoryBar, syncSliderBar, syncBestBar]);
 
   useEffect(() => {
     const el = featuredScrollRef.current;
     if (el) el.scrollTo({ left: 0, behavior: 'auto' });
     const timer = window.setTimeout(syncSliderBar, 60);
-    window.addEventListener('resize', syncSliderBar);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('resize', syncSliderBar);
-    };
+    return () => window.clearTimeout(timer);
   }, [featuredTab, featuredProducts.length, syncSliderBar]);
 
   const slideFeaturedBy = (direction: -1 | 1) => {
     const el = featuredScrollRef.current;
     if (!el) return;
-    const step = Math.max(260, el.clientWidth * 0.72);
+    const step = Math.max(240, el.clientWidth * 0.72);
     el.scrollBy({ left: direction * step, behavior: 'smooth' });
   };
 
-  const handleTrackClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = featuredScrollRef.current;
+  const slideCategoryBy = (direction: -1 | 1) => {
+    const el = categoryScrollRef.current;
+    if (!el) return;
+    const step = Math.max(220, el.clientWidth * 0.72);
+    el.scrollBy({ left: direction * step, behavior: 'smooth' });
+  };
+
+  const slideBestBy = (direction: -1 | 1, totalSlides: number) => {
+    const el = bestScrollRef.current;
+    if (el && window.innerWidth < 1024) {
+      const step = Math.max(240, el.clientWidth * 0.72);
+      el.scrollBy({ left: direction * step, behavior: 'smooth' });
+      return;
+    }
+    const delta = isAr ? -direction : direction;
+    setBestIdx((prev) => (prev + delta + totalSlides) % Math.max(1, totalSlides));
+  };
+
+  const handleTrackClick = (
+    e: React.MouseEvent<HTMLDivElement>,
+    el: HTMLDivElement | null
+  ) => {
     if (!el) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
@@ -253,6 +310,13 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
     bestSellerSlides.push(bestSellerProducts.slice(i, i + 4));
   }
   const activeBestSlide = bestSellerSlides[bestIdx % Math.max(1, bestSellerSlides.length)] || [];
+
+  useEffect(() => {
+    const el = bestScrollRef.current;
+    if (el) el.scrollTo({ left: 0, behavior: 'auto' });
+    const timer = window.setTimeout(syncBestBar, 60);
+    return () => window.clearTimeout(timer);
+  }, [bestTab, bestSellerProducts.length, syncBestBar]);
 
   const getProductDisplayMeta = (product: Product) => {
     const meta = VANCE_PRODUCT_META[product.id];
@@ -310,11 +374,11 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
     : 'MILD · HOT · EXTREME · MADNESS · 90 ML · 150 ML · 250 ML';
 
   return (
-    <div className="bg-[#FFFFFF] text-[#141010]">
+    <div className="bg-[#FFFFFF] text-[#141010] overflow-x-hidden">
       {/* 1. Overlapping Photo + Tilted Crimson Card Directly Below Header (100% Option 1 About Content, Typography & Animated Chilli Pattern) */}
       <section
         id="about-dr-chilli"
-        className="relative bg-[#FFFFFF] py-10 md:py-16 px-5 md:px-10 border-b border-[#EFEFEF] overflow-hidden"
+        className="relative bg-[#FFFFFF] py-7 sm:py-10 md:py-16 px-4 sm:px-6 md:px-10 border-b border-[#EFEFEF] overflow-hidden"
       >
         {/* Continuously Drifting Animated Chilli + ECG Pattern */}
         <div
@@ -423,17 +487,34 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
         </motion.div>
 
         <div className="relative z-10 max-w-[1160px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-0 items-center">
-          {/* Left Auto-Rotating Rounded Photo Showcase with Smooth Crossfade & Ken Burns Motion */}
+          {/* Left Auto-Rotating Rounded Photo Showcase with Smooth Crossfade, Ken Burns Motion & Touch Swipe */}
           <div
             onMouseEnter={() => setAboutShowcaseHovered(true)}
             onMouseLeave={() => setAboutShowcaseHovered(false)}
-            className="md:col-span-6 relative rounded-xl overflow-hidden shadow-lg aspect-[4/4.2] bg-[#141010]"
+            onTouchStart={(e) => {
+              aboutTouchX.current = e.touches[0].clientX;
+            }}
+            onTouchEnd={(e) => {
+              if (aboutTouchX.current === null) return;
+              const diff = e.changedTouches[0].clientX - aboutTouchX.current;
+              aboutTouchX.current = null;
+              if (Math.abs(diff) > 36) {
+                const goNext = isAr ? diff > 0 : diff < 0;
+                setAboutPhotoIdx((prev) =>
+                  goNext
+                    ? (prev + 1) % aboutShowcasePhotos.length
+                    : (prev - 1 + aboutShowcasePhotos.length) % aboutShowcasePhotos.length
+                );
+              }
+            }}
+            className="md:col-span-6 relative rounded-xl overflow-hidden shadow-lg aspect-[4/3.5] sm:aspect-[4/3.9] md:aspect-[4/4.2] bg-[#141010] touch-pan-y"
           >
             <AnimatePresence mode="sync" initial={false}>
               <motion.img
                 key={aboutShowcasePhotos[aboutPhotoIdx].src}
                 src={aboutShowcasePhotos[aboutPhotoIdx].src}
                 alt={aboutShowcasePhotos[aboutPhotoIdx].alt}
+                decoding="async"
                 initial={{ opacity: 0, scale: 1.07 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 1.02 }}
@@ -461,23 +542,23 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
           </div>
 
           {/* Right Overlapping Tilted Crimson Card + Dark Arrow Controls */}
-          <div className="md:col-span-6 md:-ms-12 relative z-10 mt-[-24px] md:mt-0 px-2 sm:px-0">
-            <div className="bg-[#D7191F] text-white rounded-md p-7 sm:p-9 md:p-10 shadow-2xl md:rotate-[1.5deg] text-center space-y-4">
-              <div className="inline-flex items-center justify-center gap-2.5">
+          <div className="md:col-span-6 md:-ms-12 relative z-10 -mt-5 sm:-mt-6 md:mt-0 px-1.5 sm:px-0">
+            <div className="bg-[#D7191F] text-white rounded-md p-5 sm:p-8 md:p-10 shadow-2xl md:rotate-[1.5deg] text-center space-y-3 sm:space-y-4">
+              <div className="inline-flex items-center justify-center gap-2 sm:gap-2.5">
                 <DrChilliMonogram className="hidden sm:inline-block w-7 h-4 text-[#FFE08A]" />
-                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] text-[#FFE08A]">
+                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#FFE08A]">
                   {isAr ? 'عن د. تشيلي · البحرين' : 'ABOUT US · DR. CHILLI BAHRAIN'}
                 </span>
                 <DrChilliMonogram className="hidden sm:inline-block w-7 h-4 text-[#FFE08A] -scale-x-100" />
               </div>
 
-              <h1 className="text-[21px] sm:text-[26px] md:text-[32px] font-semibold tracking-[-0.015em] leading-snug text-white">
+              <h1 className="text-[20px] sm:text-[26px] md:text-[32px] font-semibold tracking-[-0.015em] leading-snug text-white">
                 {isAr ? (
                   'صلصات فلفل حار بحرينية أصلية، معبوج، توابل وأجار'
                 ) : (
                   <>
                     Small-Batch Bahraini{' '}
-                    <span className="font-script-chilli text-[28px] sm:text-[34px] md:text-[40px] font-bold text-[#FFE08A] leading-none">
+                    <span className="font-script-chilli text-[26px] sm:text-[34px] md:text-[40px] font-bold text-[#FFE08A] leading-none">
                       Hot Sauces,
                     </span>{' '}
                     Mabooch, Spices &amp; Achar
@@ -485,16 +566,16 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
                 )}
               </h1>
 
-              <p className="text-[14px] sm:text-[15px] md:text-[16px] leading-[1.7] text-white/95 max-w-[510px] mx-auto">
+              <p className="text-[13.5px] sm:text-[15px] md:text-[16px] leading-[1.65] sm:leading-[1.7] text-white/95 max-w-[510px] mx-auto">
                 {aboutCopy}
               </p>
 
-              <p className="pt-2 border-t border-white/25 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FFE08A]">
+              <p className="pt-2 border-t border-white/25 text-[9.5px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.18em] text-[#FFE08A]">
                 {tickerText} · {isAr ? 'صناعة بحرينية ١٠٠٪' : '100% BAHRAINI SMALL BATCH'}
               </p>
             </div>
 
-            <div className="flex items-center justify-center gap-2.5 mt-6">
+            <div className="flex items-center justify-center gap-2.5 mt-4 sm:mt-6">
               <button
                 type="button"
                 aria-label="Previous story showcase photo"
@@ -522,80 +603,127 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
         </div>
       </section>
 
-      {/* 2. 4-Column Portrait Categories Cards (Second Section, Non-Capslock Typography & Full-Color Category Icons) */}
-      <section className="bg-[#141010] py-12 md:py-16 px-5 md:px-10">
-        <div className="max-w-[1380px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-          {[
-            {
-              key: 'Hot Sauces' as VanceFilterCategory,
-              titleEn: 'Hot Sauces · 15 Items',
-              titleAr: 'الصلصات الحارة · ١٥ منتج',
-              ctaEn: 'SHOP HOT SAUCES (15)',
-              ctaAr: 'تسوّق الصلصات الحارة (15)',
-              image: VANCE_EDITORIAL_VISUALS.edShopHotSauces,
-              cat: 'Loungers & Daybeds' as CollectionCategory,
-            },
-            {
-              key: 'Achar' as VanceFilterCategory,
-              titleEn: 'Achar',
-              titleAr: 'الأجار',
-              ctaEn: 'SHOP ACHAR',
-              ctaAr: 'تسوّق الأجار والمخللات',
-              image: VANCE_EDITORIAL_VISUALS.edShopAchar,
-              cat: 'Outdoor lounge chairs' as CollectionCategory,
-            },
-            {
-              key: 'Mabooch' as VanceFilterCategory,
-              titleEn: 'Mabooch',
-              titleAr: 'المعبوج',
-              ctaEn: 'SHOP MABOOCH',
-              ctaAr: 'تسوّق المعبوج',
-              image: VANCE_EDITORIAL_VISUALS.edShopMabooch,
-              cat: 'Ottomans & footstools' as CollectionCategory,
-            },
-            {
-              key: 'Spices' as VanceFilterCategory,
-              titleEn: 'Spices',
-              titleAr: 'التوابل',
-              ctaEn: 'SHOP SPICES',
-              ctaAr: 'تسوّق التوابل والبهارات',
-              image: VANCE_EDITORIAL_VISUALS.edShopSpices,
-              cat: 'Side Tables' as CollectionCategory,
-            },
-          ].map((tile) => (
-            <button
-              key={tile.ctaEn}
-              type="button"
-              onClick={() => onSelectCollection(tile.cat)}
-              className="group relative aspect-[3/3.7] rounded-lg overflow-hidden bg-[#1D1717] cursor-pointer text-center shadow-lg"
-            >
-              <img
-                src={tile.image}
-                alt={tile.titleEn}
-                className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/48 to-black/35 group-hover:via-black/58 transition-colors" />
-              <div className="absolute inset-0 flex flex-col items-center justify-center p-5 gap-3">
-                <FullColorCategoryIcon
-                  category={tile.key}
-                  className="w-10 h-10 sm:w-11 sm:h-11 text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.75)] group-hover:scale-110 transition-transform duration-300"
+      {/* 2. Categories: Horizontal Swipe Scroller on Mobile/Tablet -> 4-Column Desktop Grid */}
+      <section className="bg-[#141010] py-9 sm:py-12 md:py-16 px-4 sm:px-6 md:px-10">
+        <div className="max-w-[1380px] mx-auto">
+          <div className="flex lg:hidden items-center justify-between mb-4">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#C9A24B]">
+              {isAr ? 'تسوّق حسب الفئة' : 'SHOP BY CATEGORY'}
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                aria-label="Previous categories"
+                onClick={() => slideCategoryBy(isAr ? 1 : -1)}
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-[#D7191F] text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <ArrowLeft className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />
+              </button>
+              <button
+                type="button"
+                aria-label="Next categories"
+                onClick={() => slideCategoryBy(isAr ? -1 : 1)}
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-[#D7191F] text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <ArrowRight className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />
+              </button>
+            </div>
+          </div>
+
+          <div
+            ref={categoryScrollRef}
+            onScroll={syncCategoryBar}
+            className="flex lg:grid lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5 overflow-x-auto lg:overflow-visible snap-x snap-mandatory scroll-smooth no-scrollbar touch-pan-y -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 pb-2 lg:pb-0"
+          >
+            {[
+              {
+                key: 'Hot Sauces' as VanceFilterCategory,
+                titleEn: 'Hot Sauces · 15 Items',
+                titleAr: 'الصلصات الحارة · ١٥ منتج',
+                ctaEn: 'SHOP HOT SAUCES (15)',
+                ctaAr: 'تسوّق الصلصات الحارة (15)',
+                image: VANCE_EDITORIAL_VISUALS.edShopHotSauces,
+                cat: 'Loungers & Daybeds' as CollectionCategory,
+              },
+              {
+                key: 'Achar' as VanceFilterCategory,
+                titleEn: 'Achar',
+                titleAr: 'الأجار',
+                ctaEn: 'SHOP ACHAR',
+                ctaAr: 'تسوّق الأجار والمخللات',
+                image: VANCE_EDITORIAL_VISUALS.edShopAchar,
+                cat: 'Outdoor lounge chairs' as CollectionCategory,
+              },
+              {
+                key: 'Mabooch' as VanceFilterCategory,
+                titleEn: 'Mabooch',
+                titleAr: 'المعبوج',
+                ctaEn: 'SHOP MABOOCH',
+                ctaAr: 'تسوّق المعبوج',
+                image: VANCE_EDITORIAL_VISUALS.edShopMabooch,
+                cat: 'Ottomans & footstools' as CollectionCategory,
+              },
+              {
+                key: 'Spices' as VanceFilterCategory,
+                titleEn: 'Spices',
+                titleAr: 'التوابل',
+                ctaEn: 'SHOP SPICES',
+                ctaAr: 'تسوّق التوابل والبهارات',
+                image: VANCE_EDITORIAL_VISUALS.edShopSpices,
+                cat: 'Side Tables' as CollectionCategory,
+              },
+            ].map((tile) => (
+              <button
+                key={tile.ctaEn}
+                type="button"
+                onClick={() => onSelectCollection(tile.cat)}
+                className="snap-start shrink-0 w-[68vw] max-w-[260px] sm:w-[44vw] sm:max-w-[300px] lg:w-auto lg:max-w-none group relative aspect-[3/3.6] sm:aspect-[3/3.7] rounded-lg overflow-hidden bg-[#1D1717] cursor-pointer text-center shadow-lg"
+              >
+                <img
+                  src={tile.image}
+                  alt={tile.titleEn}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
                 />
-                <span className="text-[21px] sm:text-[24px] font-semibold tracking-[-0.015em] text-white leading-snug drop-shadow-[0_2px_10px_rgba(0,0,0,0.72)]">
-                  {isAr ? tile.titleAr : tile.titleEn}
-                </span>
-                <span className="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-white text-[#141010] group-hover:bg-[#D7191F] group-hover:text-white text-[11px] font-semibold uppercase tracking-[0.06em] shadow-md transition-colors duration-300">
-                  {isAr ? tile.ctaAr : tile.ctaEn}
-                </span>
-              </div>
-            </button>
-          ))}
+                <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/48 to-black/35 group-hover:via-black/58 transition-colors" />
+                <div className="absolute inset-0 flex flex-col items-center justify-center p-4 sm:p-5 gap-2.5 sm:gap-3">
+                  <FullColorCategoryIcon
+                    category={tile.key}
+                    className="w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.75)] group-hover:scale-110 transition-transform duration-300"
+                  />
+                  <span className="text-[18px] sm:text-[21px] lg:text-[24px] font-semibold tracking-[-0.015em] text-white leading-snug drop-shadow-[0_2px_10px_rgba(0,0,0,0.72)]">
+                    {isAr ? tile.titleAr : tile.titleEn}
+                  </span>
+                  <span className="inline-flex items-center justify-center px-4 sm:px-6 py-2 sm:py-2.5 rounded-full bg-white text-[#141010] group-hover:bg-[#D7191F] group-hover:text-white text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.06em] whitespace-nowrap shadow-md transition-colors duration-300">
+                    {isAr ? tile.ctaAr : tile.ctaEn}
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {/* Mobile/Tablet Horizontal Scroll Progress Track */}
+          <div
+            onClick={(e) => handleTrackClick(e, categoryScrollRef.current)}
+            role="presentation"
+            className="lg:hidden mt-3 h-[3px] w-full bg-white/15 rounded-full relative overflow-hidden cursor-pointer"
+          >
+            <div
+              style={{
+                width: `${catThumbPct}%`,
+                insetInlineStart: `${catOffsetPct}%`,
+              }}
+              className="absolute top-0 bottom-0 bg-[#D7191F] rounded-full transition-all duration-150"
+            />
+          </div>
         </div>
       </section>
 
       {/* 3. Very Light Red-Family Tint Band — Featured Products Horizontal Slider with Bottom Progress Bar */}
-      <section className="bg-[#FDF4F4] text-[#141010] py-12 md:py-14 px-5 md:px-10 border-b border-[#F5DFDF]">
+      <section className="bg-[#FDF4F4] text-[#141010] py-10 sm:py-12 md:py-14 px-4 sm:px-6 md:px-10 border-b border-[#F5DFDF]">
         <div className="max-w-[1380px] mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-4">
+          <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#D7191F]">
                 {isAr ? 'التشكيلة البحرينية المميزة' : 'SIGNATURE BAHRAINI LINEUP'}
@@ -605,7 +733,7 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
               </h2>
             </div>
 
-            <div className="flex items-center gap-3 self-start sm:self-auto">
+            <div className="flex items-center gap-2.5 sm:gap-3">
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
@@ -630,18 +758,18 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
                   const matched = SECTION_CATEGORY_TABS.find((t) => t.key === featuredTab);
                   onSelectCollection(matched ? matched.collectionCat : 'All');
                 }}
-                className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#141010] underline decoration-[#D7191F] decoration-2 underline-offset-4 hover:text-[#D7191F] transition-colors cursor-pointer"
+                className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#141010] underline decoration-[#D7191F] decoration-2 underline-offset-4 hover:text-[#D7191F] transition-colors cursor-pointer whitespace-nowrap"
               >
                 {isAr ? 'عرض الكل' : 'VIEW ALL'}
               </button>
             </div>
           </div>
 
-          {/* 4 Category Tabs Directly Below Featured Products Heading */}
+          {/* 4 Category Tabs — Single-Row Horizontal Scroller on Mobile, Wrap on Desktop */}
           <div
             role="tablist"
             aria-label="Featured product categories"
-            className="pb-4 mb-5 border-b border-[#F2DEDE] flex flex-wrap items-center gap-2 sm:gap-2.5"
+            className="pb-3.5 mb-5 border-b border-[#F2DEDE] flex items-center gap-2 sm:gap-2.5 overflow-x-auto lg:flex-wrap no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0"
           >
             {SECTION_CATEGORY_TABS.map((tab) => {
               const isActive = featuredTab === tab.key;
@@ -654,7 +782,7 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
                   whileHover={{ y: -1.5 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={() => setFeaturedTab(isActive ? null : tab.key)}
-                  className={`group inline-flex items-center gap-2 sm:gap-2.5 pl-1.5 pr-3.5 sm:pl-2 sm:pr-4 py-1.5 rounded-lg border text-[12px] sm:text-[13px] tracking-[0.01em] transition-all duration-200 cursor-pointer ${
+                  className={`group shrink-0 whitespace-nowrap inline-flex items-center gap-2 sm:gap-2.5 pl-1.5 pr-3.5 sm:pl-2 sm:pr-4 py-1.5 rounded-lg border text-[12px] sm:text-[13px] tracking-[0.01em] transition-all duration-200 cursor-pointer ${
                     isActive
                       ? 'bg-[#141010] text-white border-[#141010] font-semibold shadow-sm'
                       : 'bg-white text-[#141010] border-[#EFE0E0] hover:border-[#D7191F]/40 font-medium'
@@ -679,7 +807,7 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
           <div
             ref={featuredScrollRef}
             onScroll={syncSliderBar}
-            className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex gap-3 sm:gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar touch-pan-y -mx-4 px-4 sm:mx-0 sm:px-0 pb-4 sm:pb-5"
           >
             {featuredProducts.map((product) => {
               const imgProps = getVanceProductImageProps(product.id, product.image);
@@ -696,7 +824,7 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
               return (
                 <div
                   key={product.id}
-                  className="snap-start shrink-0 w-[76%] sm:w-[46%] md:w-[31%] lg:w-[23.5%] bg-[#FFFFFF] text-[#141010] rounded-lg overflow-hidden flex flex-col justify-between shadow-sm border border-[#F2E2E2] group relative"
+                  className="snap-start shrink-0 w-[68vw] max-w-[265px] sm:w-[46%] sm:max-w-none md:w-[31%] lg:w-[23.5%] bg-[#FFFFFF] text-[#141010] rounded-lg overflow-hidden flex flex-col justify-between shadow-sm border border-[#F2E2E2] group relative"
                 >
                   <div className="relative aspect-[4/3.8] bg-[#FAF8F8] overflow-hidden">
                     {ribbonLabel && (
@@ -720,6 +848,8 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
                       <img
                         src={product.image}
                         alt={product.name}
+                        loading="lazy"
+                        decoding="async"
                         style={imgProps.style}
                         className={`w-full h-full transition-transform duration-500 group-hover:scale-105 ${imgProps.className}`}
                       />
@@ -777,7 +907,7 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
                       type="button"
                       aria-label={`Add ${product.name} to bag`}
                       onClick={() => handleQuickAdd(product)}
-                      className="w-8 h-8 rounded-[4px] bg-[#D7191F] hover:bg-[#141010] text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                      className="w-9 h-9 sm:w-8 sm:h-8 rounded-[4px] bg-[#D7191F] hover:bg-[#141010] text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
                     >
                       <Plus className="w-4 h-4 stroke-[2.2]" />
                     </button>
@@ -787,9 +917,9 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
             })}
           </div>
 
-          {/* Horizontal Slider Progress Indicator Track (Matching Reference 3rd Image) */}
+          {/* Horizontal Slider Progress Indicator Track */}
           <div
-            onClick={handleTrackClick}
+            onClick={(e) => handleTrackClick(e, featuredScrollRef.current)}
             role="presentation"
             className="mt-2 h-[3px] w-full bg-[#141010]/15 rounded-full relative overflow-hidden cursor-pointer"
           >
@@ -805,28 +935,48 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
       </section>
 
       {/* 4. Seasonal Products Single-Product Slider + Extreme & Madness Collection */}
-      <section className="bg-[#FFFFFF] py-12 md:py-14 px-5 md:px-10">
-        <div className="max-w-[1160px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+      <section className="bg-[#FFFFFF] py-10 sm:py-12 md:py-14 px-4 sm:px-6 md:px-10">
+        <div className="max-w-[1160px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6 items-center">
           {/* Left: Extreme & Madness Collection Full-Bleed Rounded Card */}
           <button
             type="button"
             onClick={() => onSelectCollection('Bean bags')}
-            className="md:col-span-6 group relative rounded-xl overflow-hidden aspect-[4/4.2] bg-[#141010] text-left cursor-pointer shadow-lg"
+            className="md:col-span-6 group relative rounded-xl overflow-hidden aspect-[4/3.2] sm:aspect-[4/3.6] md:aspect-[4/4.2] bg-[#141010] text-left cursor-pointer shadow-lg"
           >
             <img
               src={VANCE_EDITORIAL_VISUALS.edExtremeLava}
               alt="Dr. Chilli Extreme & Madness Collection"
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
             />
-            <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#141010]/85 to-transparent" />
-            <span className="absolute bottom-6 start-6 text-white text-[11px] font-semibold uppercase tracking-[0.08em] underline decoration-[#FF5A1F] decoration-2 underline-offset-4 inline-flex items-center gap-1.5 group-hover:translate-x-1 transition-transform duration-300">
+            <div className="absolute inset-x-0 bottom-0 h-32 sm:h-36 bg-gradient-to-t from-[#141010]/85 to-transparent" />
+            <span className="absolute bottom-4 start-4 sm:bottom-6 sm:start-6 text-white text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] underline decoration-[#FF5A1F] decoration-2 underline-offset-4 inline-flex items-center gap-1.5 group-hover:translate-x-1 transition-transform duration-300">
               {isAr ? 'مجموعة الحرارة القصوى والجنون' : 'MEET THE EXTREME & MADNESS COLLECTION'}
               <ArrowUpRight className="w-3.5 h-3.5" />
             </span>
           </button>
 
-          {/* Right: Seasonal Products Single-Product Slider */}
-          <div className="md:col-span-6 bg-[#F7F7F7] rounded-xl p-6 sm:p-8 flex flex-col items-center text-center shadow-sm border border-[#EFEFEF]">
+          {/* Right: Seasonal Products Single-Product Slider (Swipeable on Mobile) */}
+          <div
+            onTouchStart={(e) => {
+              seasonalTouchX.current = e.touches[0].clientX;
+            }}
+            onTouchEnd={(e) => {
+              if (seasonalTouchX.current === null) return;
+              const diff = e.changedTouches[0].clientX - seasonalTouchX.current;
+              seasonalTouchX.current = null;
+              if (Math.abs(diff) > 36) {
+                const goNext = isAr ? diff > 0 : diff < 0;
+                setSeasonalIdx((prev) =>
+                  goNext
+                    ? (prev + 1) % seasonalProducts.length
+                    : (prev - 1 + seasonalProducts.length) % seasonalProducts.length
+                );
+              }
+            }}
+            className="md:col-span-6 bg-[#F7F7F7] rounded-xl p-5 sm:p-8 flex flex-col items-center text-center shadow-sm border border-[#EFEFEF] touch-pan-y"
+          >
             <div className="space-y-1.5 mb-5 max-w-[400px]">
               <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#D7191F]">
                 {isAr ? 'دفعات الحصاد البحريني' : 'LIMITED HARVEST RELEASES'}
@@ -841,109 +991,120 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
               </p>
             </div>
 
-            {activeSeasonalProduct && (() => {
-              const imgProps = getVanceProductImageProps(
-                activeSeasonalProduct.id,
-                activeSeasonalProduct.image
-              );
-              const {
-                meta,
-                defaultIntensity,
-                defaultSize,
-                compareAtUsd,
-                hasOffer,
-                ribbonLabel,
-                intensityBadgeCls,
-              } = getProductDisplayMeta(activeSeasonalProduct);
-              const isSaved = savedIds.includes(activeSeasonalProduct.id);
-              return (
-                <div className="w-full max-w-[300px] bg-white rounded-md overflow-hidden shadow-md border border-[#EAEAEA] text-start">
-                  <div className="relative aspect-[4/3.6] bg-[#F7F6F5] overflow-hidden group">
-                    {ribbonLabel && (
-                      <span
-                        className={`absolute top-2.5 start-2.5 z-10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.06em] shadow-xs ${
-                          hasOffer || meta?.isBestSeller
-                            ? 'bg-[#D7191F] text-white'
-                            : defaultIntensity === 'Madness'
-                            ? 'bg-[#141010] text-[#FF5A1F]'
-                            : 'bg-[#141010] text-white'
-                        }`}
-                      >
-                        {ribbonLabel}
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => onSelectProduct(activeSeasonalProduct, defaultIntensity)}
-                      className="block w-full h-full cursor-pointer"
-                    >
-                      <img
-                        src={activeSeasonalProduct.image}
-                        alt={activeSeasonalProduct.name}
-                        style={imgProps.style}
-                        className={`w-full h-full transition-transform duration-500 group-hover:scale-105 ${imgProps.className}`}
-                      />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
-                      onClick={() => onToggleSave(activeSeasonalProduct.id)}
-                      className="absolute top-2.5 end-2.5 w-8 h-8 rounded-full bg-white/90 text-[#141010] hover:text-[#D7191F] flex items-center justify-center shadow-xs cursor-pointer"
-                    >
-                      <Heart
-                        className={`w-4 h-4 ${isSaved ? 'fill-[#D7191F] text-[#D7191F]' : ''}`}
-                      />
-                    </button>
-                    <div className="absolute bottom-2.5 start-2.5 flex flex-wrap items-center gap-1 pointer-events-none">
-                      <span
-                        className={`px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.06em] shadow-xs ${intensityBadgeCls}`}
-                      >
-                        {defaultIntensity}
-                      </span>
-                      <span className="px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.05em] bg-white/95 text-[#141010] shadow-xs">
-                        {defaultSize}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="p-3.5 flex items-center justify-between gap-2 border-t border-[#EFEFEF]">
-                    <div className="min-w-0">
+            <AnimatePresence mode="wait" initial={false}>
+              {activeSeasonalProduct && (() => {
+                const imgProps = getVanceProductImageProps(
+                  activeSeasonalProduct.id,
+                  activeSeasonalProduct.image
+                );
+                const {
+                  meta,
+                  defaultIntensity,
+                  defaultSize,
+                  compareAtUsd,
+                  hasOffer,
+                  ribbonLabel,
+                  intensityBadgeCls,
+                } = getProductDisplayMeta(activeSeasonalProduct);
+                const isSaved = savedIds.includes(activeSeasonalProduct.id);
+                return (
+                  <motion.div
+                    key={activeSeasonalProduct.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.28, ease: HERO_EASE }}
+                    className="w-full max-w-[300px] bg-white rounded-md overflow-hidden shadow-md border border-[#EAEAEA] text-start"
+                  >
+                    <div className="relative aspect-[4/3.6] bg-[#F7F6F5] overflow-hidden group">
+                      {ribbonLabel && (
+                        <span
+                          className={`absolute top-2.5 start-2.5 z-10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.06em] shadow-xs ${
+                            hasOffer || meta?.isBestSeller
+                              ? 'bg-[#D7191F] text-white'
+                              : defaultIntensity === 'Madness'
+                              ? 'bg-[#141010] text-[#FF5A1F]'
+                              : 'bg-[#141010] text-white'
+                          }`}
+                        >
+                          {ribbonLabel}
+                        </span>
+                      )}
                       <button
                         type="button"
                         onClick={() => onSelectProduct(activeSeasonalProduct, defaultIntensity)}
-                        className="font-semibold text-[13px] text-[#141010] hover:text-[#D7191F] truncate block w-full text-start cursor-pointer"
+                        className="block w-full h-full cursor-pointer"
                       >
-                        {isAr && meta ? meta.arabicName : activeSeasonalProduct.name}
-                        {!isAr && meta && (
-                          <span className="hidden sm:inline">{` · ${meta.arabicName}`}</span>
-                        )}
+                        <img
+                          src={activeSeasonalProduct.image}
+                          alt={activeSeasonalProduct.name}
+                          loading="lazy"
+                          decoding="async"
+                          style={imgProps.style}
+                          className={`w-full h-full transition-transform duration-500 group-hover:scale-105 ${imgProps.className}`}
+                        />
                       </button>
-                      <div className="flex items-baseline gap-1.5 mt-0.5">
-                        {hasOffer && compareAtUsd && (
-                          <span className="text-[11px] text-[#888888] line-through tabular-nums">
-                            {formatPrice(compareAtUsd, currency, false)}
-                          </span>
-                        )}
+                      <button
+                        type="button"
+                        aria-label={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
+                        onClick={() => onToggleSave(activeSeasonalProduct.id)}
+                        className="absolute top-2.5 end-2.5 w-8 h-8 rounded-full bg-white/90 text-[#141010] hover:text-[#D7191F] flex items-center justify-center shadow-xs cursor-pointer"
+                      >
+                        <Heart
+                          className={`w-4 h-4 ${isSaved ? 'fill-[#D7191F] text-[#D7191F]' : ''}`}
+                        />
+                      </button>
+                      <div className="absolute bottom-2.5 start-2.5 flex flex-wrap items-center gap-1 pointer-events-none">
                         <span
-                          className={`text-[13px] font-bold tabular-nums ${
-                            hasOffer ? 'text-[#D7191F]' : 'text-[#141010]'
-                          }`}
+                          className={`px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.06em] shadow-xs ${intensityBadgeCls}`}
                         >
-                          {formatPrice(activeSeasonalProduct.priceUsd, currency, false)}
+                          {defaultIntensity}
+                        </span>
+                        <span className="px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.05em] bg-white/95 text-[#141010] shadow-xs">
+                          {defaultSize}
                         </span>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      aria-label={`Add ${activeSeasonalProduct.name} to bag`}
-                      onClick={() => handleQuickAdd(activeSeasonalProduct)}
-                      className="w-8 h-8 rounded-[4px] bg-[#D7191F] hover:bg-[#141010] text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                    >
-                      <Plus className="w-4 h-4 stroke-[2.2]" />
-                    </button>
-                  </div>
-                </div>
-              );
-            })()}
+                    <div className="p-3.5 flex items-center justify-between gap-2 border-t border-[#EFEFEF]">
+                      <div className="min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => onSelectProduct(activeSeasonalProduct, defaultIntensity)}
+                          className="font-semibold text-[13px] text-[#141010] hover:text-[#D7191F] truncate block w-full text-start cursor-pointer"
+                        >
+                          {isAr && meta ? meta.arabicName : activeSeasonalProduct.name}
+                          {!isAr && meta && (
+                            <span className="hidden sm:inline">{` · ${meta.arabicName}`}</span>
+                          )}
+                        </button>
+                        <div className="flex items-baseline gap-1.5 mt-0.5">
+                          {hasOffer && compareAtUsd && (
+                            <span className="text-[11px] text-[#888888] line-through tabular-nums">
+                              {formatPrice(compareAtUsd, currency, false)}
+                            </span>
+                          )}
+                          <span
+                            className={`text-[13px] font-bold tabular-nums ${
+                              hasOffer ? 'text-[#D7191F]' : 'text-[#141010]'
+                            }`}
+                          >
+                            {formatPrice(activeSeasonalProduct.priceUsd, currency, false)}
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label={`Add ${activeSeasonalProduct.name} to bag`}
+                        onClick={() => handleQuickAdd(activeSeasonalProduct)}
+                        className="w-9 h-9 sm:w-8 sm:h-8 rounded-[4px] bg-[#D7191F] hover:bg-[#141010] text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                      >
+                        <Plus className="w-4 h-4 stroke-[2.2]" />
+                      </button>
+                    </div>
+                  </motion.div>
+                );
+              })()}
+            </AnimatePresence>
 
             <div className="flex items-center gap-3 mt-5">
               <button
@@ -977,10 +1138,10 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
         </div>
       </section>
 
-      {/* 5. Best Sellers Carousel (Aligned & Styled Exactly Like Featured Products) */}
-      <section className="bg-[#FFFFFF] pb-14 px-5 md:px-10 border-t border-[#EFEFEF] pt-12">
+      {/* 5. Best Sellers Carousel (Aligned & Styled Like Featured Products, Horizontal Scroller on Mobile/Tablet) */}
+      <section className="bg-[#FFFFFF] pb-12 sm:pb-14 px-4 sm:px-6 md:px-10 border-t border-[#EFEFEF] pt-10 sm:pt-12">
         <div className="max-w-[1380px] mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-4">
+          <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#D7191F]">
                 {isAr ? 'الأكثر طلباً في البحرين' : 'MOST ORDERED IN BAHRAIN'}
@@ -990,17 +1151,13 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
               </h2>
             </div>
 
-            <div className="flex items-center gap-3 self-start sm:self-auto">
-              {bestSellerSlides.length > 1 && (
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              {bestSellerProducts.length > 1 && (
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     aria-label="Previous best sellers"
-                    onClick={() =>
-                      setBestIdx(
-                        (prev) => (prev - 1 + bestSellerSlides.length) % bestSellerSlides.length
-                      )
-                    }
+                    onClick={() => slideBestBy(-1, bestSellerSlides.length)}
                     className="w-8 h-8 rounded-full bg-white border border-[#E5E5E5] text-[#141010] hover:bg-[#D7191F] hover:border-[#D7191F] hover:text-white flex items-center justify-center transition-colors cursor-pointer shadow-xs"
                   >
                     <ArrowLeft className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />
@@ -1008,9 +1165,7 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
                   <button
                     type="button"
                     aria-label="Next best sellers"
-                    onClick={() =>
-                      setBestIdx((prev) => (prev + 1) % bestSellerSlides.length)
-                    }
+                    onClick={() => slideBestBy(1, bestSellerSlides.length)}
                     className="w-8 h-8 rounded-full bg-white border border-[#E5E5E5] text-[#141010] hover:bg-[#D7191F] hover:border-[#D7191F] hover:text-white flex items-center justify-center transition-colors cursor-pointer shadow-xs"
                   >
                     <ArrowRight className={`w-3.5 h-3.5 ${isAr ? 'rotate-180' : ''}`} />
@@ -1024,18 +1179,18 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
                   const matched = SECTION_CATEGORY_TABS.find((t) => t.key === bestTab);
                   onSelectCollection(matched ? matched.collectionCat : 'All');
                 }}
-                className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#141010] underline decoration-[#D7191F] decoration-2 underline-offset-4 hover:text-[#D7191F] transition-colors cursor-pointer"
+                className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#141010] underline decoration-[#D7191F] decoration-2 underline-offset-4 hover:text-[#D7191F] transition-colors cursor-pointer whitespace-nowrap"
               >
                 {isAr ? 'عرض الكل' : 'VIEW ALL'}
               </button>
             </div>
           </div>
 
-          {/* 4 Category Tabs Directly Below Best Sellers Heading (Left-Aligned Like Featured Products) */}
+          {/* 4 Category Tabs — Single-Row Horizontal Scroller on Mobile, Wrap on Desktop */}
           <div
             role="tablist"
             aria-label="Best seller categories"
-            className="pb-4 mb-5 border-b border-[#F3F1F1] flex flex-wrap items-center gap-2 sm:gap-2.5"
+            className="pb-3.5 mb-5 border-b border-[#F3F1F1] flex items-center gap-2 sm:gap-2.5 overflow-x-auto lg:flex-wrap no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0"
           >
             {SECTION_CATEGORY_TABS.map((tab) => {
               const isActive = bestTab === tab.key;
@@ -1051,7 +1206,7 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
                     setBestTab(isActive ? null : tab.key);
                     setBestIdx(0);
                   }}
-                  className={`group inline-flex items-center gap-2 sm:gap-2.5 pl-1.5 pr-3.5 sm:pl-2 sm:pr-4 py-1.5 rounded-lg border text-[12px] sm:text-[13px] tracking-[0.01em] transition-all duration-200 cursor-pointer ${
+                  className={`group shrink-0 whitespace-nowrap inline-flex items-center gap-2 sm:gap-2.5 pl-1.5 pr-3.5 sm:pl-2 sm:pr-4 py-1.5 rounded-lg border text-[12px] sm:text-[13px] tracking-[0.01em] transition-all duration-200 cursor-pointer ${
                     isActive
                       ? 'bg-[#141010] text-white border-[#141010] font-semibold shadow-sm'
                       : 'bg-[#FAF9F9] text-[#141010] border-[#E7E3E3] hover:bg-white hover:border-[#141010]/30 font-medium'
@@ -1072,7 +1227,131 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
             })}
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* Mobile & Tablet Horizontal Product Scroller */}
+          <div
+            ref={bestScrollRef}
+            onScroll={syncBestBar}
+            className="flex lg:hidden gap-3 sm:gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar touch-pan-y -mx-4 px-4 sm:mx-0 sm:px-0 pb-4"
+          >
+            {bestSellerProducts.map((product) => {
+              const imgProps = getVanceProductImageProps(product.id, product.image);
+              const {
+                meta,
+                defaultIntensity,
+                defaultSize,
+                compareAtUsd,
+                hasOffer,
+                ribbonLabel,
+                intensityBadgeCls,
+              } = getProductDisplayMeta(product);
+              const isSaved = savedIds.includes(product.id);
+              return (
+                <div
+                  key={product.id}
+                  className="snap-start shrink-0 w-[68vw] max-w-[265px] sm:w-[46%] sm:max-w-none md:w-[31%] group flex flex-col"
+                >
+                  <div className="relative aspect-[4/4.2] rounded-md bg-[#F6F6F6] overflow-hidden">
+                    {ribbonLabel && (
+                      <span
+                        className={`absolute top-2.5 start-2.5 z-10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.06em] shadow-xs ${
+                          hasOffer || meta?.isBestSeller
+                            ? 'bg-[#D7191F] text-white'
+                            : defaultIntensity === 'Madness'
+                            ? 'bg-[#141010] text-[#FF5A1F]'
+                            : 'bg-[#141010] text-white'
+                        }`}
+                      >
+                        {ribbonLabel}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => onSelectProduct(product, defaultIntensity)}
+                      className="w-full h-full block cursor-pointer"
+                    >
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        loading="lazy"
+                        decoding="async"
+                        style={imgProps.style}
+                        className={`w-full h-full transition-transform duration-500 group-hover:scale-105 ${imgProps.className}`}
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
+                      onClick={() => onToggleSave(product.id)}
+                      className="absolute top-2.5 end-2.5 w-8 h-8 rounded-full bg-white/90 text-[#141010] hover:text-[#D7191F] flex items-center justify-center shadow-xs cursor-pointer"
+                    >
+                      <Heart
+                        className={`w-4 h-4 ${isSaved ? 'fill-[#D7191F] text-[#D7191F]' : ''}`}
+                      />
+                    </button>
+                    <div className="absolute bottom-3 start-2.5 flex flex-wrap items-center gap-1 pointer-events-none">
+                      <span
+                        className={`px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.06em] shadow-xs ${intensityBadgeCls}`}
+                      >
+                        {defaultIntensity}
+                      </span>
+                      <span className="px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.05em] bg-white/95 text-[#141010] shadow-xs">
+                        {defaultSize}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={`Add ${product.name} to bag`}
+                      onClick={() => handleQuickAdd(product)}
+                      className="absolute bottom-3 end-3 w-9 h-9 rounded-full bg-white border border-[#E5E5E5] text-[#141010] shadow-sm hover:bg-[#D7191F] hover:border-[#D7191F] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <ShoppingBag className="w-4 h-4 stroke-[1.7]" />
+                    </button>
+                  </div>
+                  <div className="pt-2.5 flex items-baseline justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onSelectProduct(product, defaultIntensity)}
+                      className="text-start font-semibold text-[13px] text-[#141010] hover:text-[#D7191F] truncate block min-w-0 flex-1 cursor-pointer"
+                    >
+                      {isAr && meta ? meta.arabicName : product.name}
+                    </button>
+                    <span className="flex items-baseline gap-1.5 shrink-0">
+                      {hasOffer && compareAtUsd && (
+                        <span className="text-[11px] text-[#888888] line-through tabular-nums">
+                          {formatPrice(compareAtUsd, currency, false)}
+                        </span>
+                      )}
+                      <span
+                        className={`text-[13px] font-bold tabular-nums ${
+                          hasOffer ? 'text-[#D7191F]' : 'text-[#141010]'
+                        }`}
+                      >
+                        {formatPrice(product.priceUsd, currency, false)}
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Mobile/Tablet Horizontal Scroll Progress Track */}
+          <div
+            onClick={(e) => handleTrackClick(e, bestScrollRef.current)}
+            role="presentation"
+            className="lg:hidden mt-1 h-[3px] w-full bg-[#141010]/15 rounded-full relative overflow-hidden cursor-pointer"
+          >
+            <div
+              style={{
+                width: `${bestThumbPct}%`,
+                insetInlineStart: `${bestOffsetPct}%`,
+              }}
+              className="absolute top-0 bottom-0 bg-[#D7191F] rounded-full transition-all duration-150"
+            />
+          </div>
+
+          {/* Desktop 4-Column Best Sellers Grid */}
+          <div className="hidden lg:grid lg:grid-cols-4 gap-4">
             {activeBestSlide.map((product) => {
               const imgProps = getVanceProductImageProps(product.id, product.image);
               const {
@@ -1109,6 +1388,8 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
                       <img
                         src={product.image}
                         alt={product.name}
+                        loading="lazy"
+                        decoding="async"
                         style={imgProps.style}
                         className={`w-full h-full transition-transform duration-500 group-hover:scale-105 ${imgProps.className}`}
                       />
@@ -1175,13 +1456,13 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
         </div>
       </section>
 
-      {/* 6. Dark Obsidian Band — Uniformly Sized Instagram Strip (Consistent Card Sizes, Reference Header Style & Option 1 Content/Colors) */}
+      {/* 6. Dark Obsidian Band — Uniformly Sized Instagram Strip (Horizontal Scroller on Mobile, 6-Col Uniform Grid on Desktop) */}
       <section
         id="dr-chilli-instagram"
-        className="bg-[#141010] text-[#FFF8F2] py-14 md:py-20 px-5 md:px-10"
+        className="bg-[#141010] text-[#FFF8F2] py-11 sm:py-14 md:py-20 px-4 sm:px-6 md:px-10"
       >
         <div className="max-w-[1380px] mx-auto">
-          <div className="max-w-[780px] mx-auto text-center mb-10 md:mb-12 space-y-2.5">
+          <div className="max-w-[780px] mx-auto text-center mb-8 sm:mb-10 md:mb-12 space-y-2.5">
             <p className="font-script-chilli text-[20px] md:text-[22px] text-[#C9A24B] leading-none">
               {isAr ? 'شاركنا لحظاتك الحارة' : 'Spice Up Your Feed'}
             </p>
@@ -1203,17 +1484,19 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 md:gap-4 items-stretch">
+          <div className="flex lg:grid lg:grid-cols-6 gap-3 md:gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory scroll-smooth no-scrollbar touch-pan-y -mx-4 px-4 sm:mx-0 sm:px-0 pb-2 lg:pb-0 items-stretch">
             {INSTAGRAM_POSTS.map((post) => (
               <button
                 key={post.id}
                 type="button"
                 onClick={() => handleOpenProductById(post.productId)}
-                className="group relative aspect-[4/5] w-full rounded-md overflow-hidden bg-[#1D1717] text-left cursor-pointer shadow-lg"
+                className="snap-start shrink-0 w-[56vw] max-w-[215px] sm:w-[31%] sm:max-w-none lg:w-full group relative aspect-[4/5] rounded-md overflow-hidden bg-[#1D1717] text-left cursor-pointer shadow-lg"
               >
                 <img
                   src={post.image}
                   alt={post.captionEn}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                 />
 
@@ -1221,8 +1504,8 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
                   <Instagram className="w-3.5 h-3.5" />
                 </span>
 
-                <div className="absolute inset-0 bg-[#141010]/75 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-3.5 text-[#FFF8F2]">
-                  <div className="flex items-center gap-3 text-[11px] font-medium">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#141010]/88 via-[#141010]/25 to-transparent lg:bg-[#141010]/75 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end lg:justify-between p-3 sm:p-3.5 text-[#FFF8F2]">
+                  <div className="hidden lg:flex items-center gap-3 text-[11px] font-medium">
                     <span className="inline-flex items-center gap-1">
                       <Heart className="w-3.5 h-3.5 text-[#D7191F] fill-[#D7191F]" />
                       {post.likes}
@@ -1234,7 +1517,7 @@ export const Option2HomePage: React.FC<Option2HomePageProps> = ({
                   </div>
 
                   <div className="space-y-1.5">
-                    <p className="text-[11px] leading-[1.4] line-clamp-3 text-[#FFF8F2]/95">
+                    <p className="text-[11px] leading-[1.4] line-clamp-2 lg:line-clamp-3 text-[#FFF8F2]/95">
                       {isAr ? post.captionAr : post.captionEn}
                     </p>
                     <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[#C9A24B]">

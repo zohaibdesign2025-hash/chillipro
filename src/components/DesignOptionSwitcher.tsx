@@ -16,7 +16,7 @@ export const DesignOptionSwitcher: React.FC<DesignOptionSwitcherProps> = ({
     <div
       role="group"
       aria-label="Design option switcher"
-      className="fixed bottom-16 md:bottom-5 right-3 md:right-5 z-50 inline-flex items-center gap-1 p-1 rounded-lg bg-[#141010]/92 backdrop-blur-md border border-white/15 shadow-2xl text-[11px]"
+      className="fixed bottom-[72px] md:bottom-5 right-3 md:right-5 z-50 inline-flex items-center gap-1 p-1 rounded-lg bg-[#141010]/92 backdrop-blur-md border border-white/15 shadow-2xl text-[11px]"
     >
       <span className="hidden sm:inline-flex items-center gap-1 px-2 text-white/65 font-semibold uppercase tracking-[0.06em]">
         <Layers className="w-3 h-3 text-[#C9A24B]" />
